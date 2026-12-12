@@ -1,6 +1,12 @@
 const u=QB.guard(false);if(u){const U=QB_U;document.getElementById('date').value=U.today();
- function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];const list=document.getElementById('list');list.replaceChildren();
-  [...child.helpRequests].sort((a,b)=>b.createdAt-a.createdAt).forEach(h=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;list.appendChild(c)})}
+ function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
+  const sorted=[...child.helpRequests].sort((a,b)=>b.createdAt-a.createdAt);
+  const mk=(h)=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;return c};
+  const list=document.getElementById('list');list.replaceChildren();
+  const pending=sorted.filter(h=>h.approvalStatus==='pending');
+  if(!pending.length)list.innerHTML='<p class="muted">申請中のお手伝いはありません</p>';pending.forEach(h=>list.appendChild(mk(h)));
+  const hist=document.getElementById('history');hist.replaceChildren();
+  sorted.filter(h=>h.approvalStatus!=='pending').slice(0,10).forEach(h=>hist.appendChild(mk(h)))}
  document.getElementById('send').onclick=()=>{const t=document.getElementById('title').value.trim(),p=parseInt(document.getElementById('points').value);
   const errs={'err-title':!t?'内容を入力してください':t.length>40?'40文字以内にしてください':'',
     'err-date':!document.getElementById('date').value?'実施日を選んでください':'',

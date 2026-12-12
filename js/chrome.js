@@ -9,6 +9,11 @@
   for(const r of db.rooms){if(!r.memberIds.includes(u.uid))continue;const last=r.messages[r.messages.length-1];if(last&&last.senderId!==u.uid&&(r.readStatus[u.uid]||0)<r.lastMessageAt)unread++}}
  nav.innerHTML=items.map(([h,i,t,c])=>`<a href="${h}" class="${c||''} ${page===h?'active':''}">${c?`<span class="orb">${i}</span>${t}`:`<span class="navicon">${i}</span>${t}`}${(h==='parent.html'&&pending)||(h==='rooms.html'&&unread)?'<span class="navbadge">!</span>':''}</a>`).join('');
  document.body.appendChild(nav);
+ const lu=document.getElementById('loginuser');if(lu){lu.appendChild(window.QB_avatar(u,30));const nm=document.createElement('span');nm.textContent=u.displayName;lu.appendChild(nm)}
+ const ts=document.getElementById('targetsel');
+ if(ts&&u.role==='admin'){const db=window.QB.load();const sel=document.createElement('select');sel.title='代行対象の子ども';
+   for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent='代行: '+c.displayName;if(c.uid===window.QB.childIdFor(u))o.selected=true;sel.appendChild(o)}
+   sel.onchange=()=>{window.QB.setTargetChild(sel.value);location.reload()};ts.appendChild(sel)}
  window.QB_toast=function(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)};
  window.QB_avatar=function(user,size){const d=document.createElement('div');d.className='avatar';d.style.background=user.avatarColor||'#888';d.style.width=d.style.height=(size||64)+'px';if(user.photoURL){const img=document.createElement('img');img.src=user.photoURL;d.appendChild(img)}else d.textContent=(user.displayName||'?').slice(0,1);return d};
 })();

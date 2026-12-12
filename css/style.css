@@ -64,3 +64,21 @@ nav.bottom a.center .orb{width:52px;height:52px;font-size:24px;line-height:48px;
 .shop-section{margin:18px 0 8px;padding:8px 12px;background:var(--navy);color:#fff;border-radius:10px;font-size:15px}
 details.history{background:var(--card);border:2px solid var(--bronze);border-radius:var(--radius);padding:10px 14px;margin-bottom:12px}
 details.history summary{cursor:pointer;font-weight:800}
+
+/* 2026-12-13 第3弾 */
+.msg.me{flex-direction:row;justify-content:flex-end}
+.msg>div{max-width:80%}
+.msg .bubble{max-width:100%}
+.chat-input{bottom:74px;z-index:28}
+.chat-input input{flex:1}
+.chat-input button{flex:0 0 auto;padding:9px 16px}
+header.top{display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:44px}
+header.top h1{font-size:16px;white-space:nowrap}
+header.top .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .spacer{flex:1}
+header.top .loginuser{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+header.top .loginuser .avatar{width:30px;height:30px;font-size:14px}
+header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
+.alertbar{display:block;width:100%;text-align:left;background:#FEF9C3;border:2px solid #EAB308;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:800;cursor:pointer}
+#olist .row>span,#hlist .row>span{flex:0 0 66%}
+#olist .row .btn,#hlist .row .btn{flex:1;padding:7px 4px;font-size:12px}

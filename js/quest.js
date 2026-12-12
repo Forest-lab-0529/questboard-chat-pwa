@@ -7,7 +7,7 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
  function render(){const db=QB.load();const cid=QB.childIdFor(u);const child=db.family.children[cid];if(!child)return;
   // 親は子ども切替
   const bar=document.getElementById('childbar');bar.replaceChildren();
-  if(u.role==='admin'){const sel=document.createElement('select');for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent=c.displayName+' のボード';if(c.uid===cid)o.selected=true;sel.appendChild(o)}sel.onchange=()=>{QB.setTargetChild(sel.value);render()};bar.appendChild(sel)}
+  if(u.role==='admin'){const n=document.createElement('p');n.className='muted';n.textContent=child.displayName+' のボードを代行中（対象はタイトルバーで切替）';bar.appendChild(n)}
   const prog=QB.monsterProgress(db,child,dateStr);QB.save(db);
   const lv=U.levelOf(child.totalExp),range=U.periodRange(dateStr),set=db.family.battleSettings;
   const b=document.getElementById('battle');b.replaceChildren();
@@ -34,13 +34,13 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
    if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked||!!it.takenBy;btn.onclick=()=>doToggle(it);row.appendChild(btn);d.appendChild(row)}return d};
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
-  const maxCols=Math.max(1,...placed.map(p=>p.cols));tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*132)+'px';
+  const maxCols=Math.max(1,...placed.map(p=>p.cols));const cardW=Math.round(tl.parentElement.clientWidth*0.45);tl.dataset.cardW=cardW;tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*(cardW+4))+'px';
   const HOUR_PX=56,START_MIN=6*60;
   for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}
   placed.forEach(p=>{const card=qcard(p);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
    card.style.top=Math.max(0,(s-START_MIN)/60*HOUR_PX)+'px';
    card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
-   card.style.left=(p.col*132+2)+'px';card.style.width='128px';
+   const cw=parseInt(tl.dataset.cardW);card.style.left=(p.col*(cw+4)+2)+'px';card.style.width=cw+'px';
    tl.appendChild(card)});
  }
  function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);

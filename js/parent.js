@@ -1,9 +1,13 @@
 const u=QB.guard(true);
-if(u){const sel=document.getElementById('childsel');
+if(u){const sel={get value(){return QB.childIdFor(u)}};
  function child(db){return db.family.children[sel.value]}
  function render(){const db=QB.load();
-  if(!sel.options.length){for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent=c.displayName;sel.appendChild(o)}sel.value=QB.childIdFor(u)}
-  const ch=child(db);document.getElementById('childpoints').textContent=`${ch.displayName} の現在ポイント: ${ch.currentPoints} pt（累計EXP ${ch.totalExp}）`;
+  const ch=child(db);
+  {const ab=document.getElementById('alertbar');ab.replaceChildren();
+   let po=0,ph=0;for(const c2 of Object.values(db.family.children)){po+=c2.rewardOrders.filter(o=>o.status==='pending').length;ph+=c2.helpRequests.filter(x=>x.approvalStatus==='pending').length}
+   if(po||ph){const b=document.createElement('button');b.className='alertbar';b.textContent=`⚠️ 確認が必要です: ${po?`ご褒美の交換申請 ${po}件`:''}${po&&ph?' / ':''}${ph?`お手伝い承認待ち ${ph}件`:''}（タップで移動）`;
+     b.onclick=()=>document.getElementById(po?'orders-card':'help-card').scrollIntoView({behavior:'smooth'});ab.appendChild(b)}}
+  document.getElementById('childpoints').textContent=`${ch.displayName} の現在ポイント: ${ch.currentPoints} pt（累計EXP ${ch.totalExp}）`;
   document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints;document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
   const ql=document.getElementById('qlist');ql.replaceChildren();
   ch.quests.forEach(q=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${QB_U.esc(q.title)} (${q.points}pt/${q.questType}${q.scheduledTime?' '+q.scheduledTime+'〜'+(q.scheduledEndTime||''):''})${q.commonId?(q.commonMode==='first'?'【共通・先着】':'【共通・全員】'):''} ${q.isActive?'':'【無効】'}</span>`;
@@ -19,8 +23,12 @@ if(u){const sel=document.getElementById('childsel');
    const b1=document.createElement('button');b1.className='btn';b1.textContent='交換済み';b1.onclick=()=>handleOrder(c2.uid,o.id,'redeemed');
    const b2=document.createElement('button');b2.className='btn danger';b2.textContent='差し戻し(返還)';b2.onclick=()=>handleOrder(c2.uid,o.id,'returned');d.append(b1,b2);ol.appendChild(d)}));
   const hl=document.getElementById('hlist');hl.replaceChildren();
-  Object.values(db.family.children).forEach(c2=>c2.helpRequests.forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${h.requestedPoints}pt [${h.approvalStatus}]${h.reviewedByName?' 承認者: '+QB_U.esc(h.reviewedByName):''}</span>`;
-   if(h.approvalStatus==='pending'){const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>reviewHelp(c2.uid,h.id,false);d.append(b1,b2)}hl.appendChild(d)}));
+  Object.values(db.family.children).forEach(c2=>c2.helpRequests.filter(h=>h.approvalStatus==='pending').forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${h.requestedPoints}pt</span>`;
+   const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>reviewHelp(c2.uid,h.id,false);d.append(b1,b2);hl.appendChild(d)}));
+  const al=document.getElementById('approvedlist');al.replaceChildren();
+  Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
+   const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${h.approvedPoints}pt${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
+   const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
   const il=document.getElementById('ilist');il.replaceChildren();
   Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.textContent=`${em} (${v.role})`;il.appendChild(d)});
  }
@@ -30,7 +38,6 @@ if(u){const sel=document.getElementById('childsel');
  function reviewHelp(cid,hid,ok){const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='pending')return;
   h.approvalStatus=ok?'approved':'rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
   if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
- sel.onchange=()=>{QB.setTargetChild(sel.value);render()};
  document.getElementById('qtarget').onchange=e=>{document.getElementById('qmodewrap').style.display=e.target.value==='all'?'block':'none'};
  document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=parseInt(document.getElementById('qpoints').value);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、ポイント1〜500');return}
   const start=document.getElementById('qtime').value,end=document.getElementById('qendtime').value;
@@ -49,4 +56,11 @@ if(u){const sel=document.getElementById('childsel');
  document.getElementById('radd').onclick=()=>{const db=QB.load();child(db).rewards.push({id:QB.uid(),title:document.getElementById('rtitle').value.trim().slice(0,30),costPoints:parseInt(document.getElementById('rcost').value)||100,icon:document.getElementById('ricon').value||'🎁',isActive:true,createdAt:Date.now()});QB.save(db);render()};
  document.getElementById('adjbtn').onclick=()=>{const v=parseInt(document.getElementById('adj').value);if(!v||v<-1000||v>1000){alert('ERR-002: -1000〜1000の0以外');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
  document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};QB.save(db);render()};
+ function cancelHelp(cid,hid){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;
+  const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='approved')return;
+  const pts=h.approvedPoints||0;h.approvalStatus='rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
+  ch.currentPoints-=pts; /* 使用済みでもマイナス表示を許容 */ ch.totalExp=Math.max(0,ch.totalExp-pts);
+  QB.ledger(ch,'help','お手伝い承認取消: '+h.title,-pts,-pts);QB.save(db);render()}
+ document.getElementById('roomadd').onclick=()=>{const n=document.getElementById('roomname').value.trim();if(!n||n.length>30){alert('ERR-002: ルーム名は1〜30文字');return}
+  const db=QB.load();db.rooms.push({id:QB.uid(),name:n,memberIds:Object.keys(db.users),lastMessageText:'',lastMessageAt:0,readStatus:{},createdBy:u.uid,messages:[]});QB.save(db);QB_toast('ルームを作成しました');render()};
  render()}
