@@ -114,3 +114,16 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 .compact-form input{padding:7px;margin:2px 0 6px}
 .successbar{background:#DCFCE7;border:2px solid var(--ok);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:800;display:none}
 .subsec{margin:14px 0 6px;padding:6px 10px;background:#E0E7FF;border-radius:8px;font-size:14px}
+
+/* 2026-12-13 第6弾 */
+.qcard.help-done{background:#DBEAFE;border-color:#3B82F6;text-decoration:none}
+#qlist .row>span,#mlist .row>span,#rlist .row>span,#approvedlist .row>span{flex:0 0 62%}
+#qlist .row .btn,#mlist .row .btn,#rlist .row .btn,#approvedlist .row .btn{flex:1;padding:7px 4px;font-size:12px}
+.formline{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.formline label{flex:0 0 92px;font-size:12px}
+.formline input,.formline select{flex:1;margin:0}
+.msg .bubble{white-space:pre-wrap}
+.chat-input textarea{flex:1;margin:0;padding:9px;border:2px solid var(--bronze);border-radius:10px;resize:none;max-height:96px;font:inherit}
+@keyframes rays{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.fx-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0 10deg,transparent 10deg 20deg);animation:rays 14s linear infinite;pointer-events:none}
+.fx-overlay .big{font-size:88px}

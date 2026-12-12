@@ -2,9 +2,9 @@
 <title>突発お手伝い申請 | QuestBoard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1E1B4B">
 <link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/style.css"></head>
 <body data-page="help.html"><header class="top"><h1>⚔️ QuestBoard</h1><span class="sub">突発お手伝い申請</span><span class="spacer"></span><span id="targetsel"></span><span class="loginuser" id="loginuser"></span></header><main class="compact-form">
-<div class="successbar" id="success"></div><h3 class="shop-section">🤝 申請エリア</h3><div class="card"><h2>お手伝い申請</h2><label>内容（1〜40文字）</label><input id="title" maxlength="40"><div class="field-err" id="err-title"></div>
-<label>実施日</label><input id="date" type="date"><div class="field-err" id="err-date"></div><label>時刻（任意）</label><input id="time" type="time">
-<label>希望ポイント（1〜500）</label><input id="points" type="number" min="1" max="500" value="30"><div class="field-err" id="err-points"></div>
-<label>メモ（任意・100文字まで）</label><input id="memo" maxlength="100"><div class="field-err" id="err-memo"></div>
+<div class="successbar" id="success"></div><h3 class="shop-section">🤝 申請エリア</h3><div class="card"><div class="formline"><label>内容（40字）</label><input id="title" maxlength="40" placeholder="例: お風呂そうじをした"></div><div class="field-err" id="err-title"></div>
+<div class="formline"><label>実施日</label><input id="date" type="date"><input id="time" type="time" title="時刻（任意）"></div><div class="field-err" id="err-date"></div>
+<div class="formline"><label>希望pt（1〜500）</label><input id="points" type="number" min="1" max="500" value="30"></div><div class="field-err" id="err-points"></div>
+<div class="formline"><label>メモ（任意）</label><input id="memo" maxlength="100" placeholder="100文字まで"></div><div class="field-err" id="err-memo"></div>
 <button class="btn" id="send" style="width:100%">申請する</button></div><h3 class="shop-section">⏳ 申請中</h3><div id="list"></div><details class="history"><summary>📜 申請履歴（直近10件）</summary><div id="history"></div></details>
 <script src="js/firebase-config.js"></script><script src="js/constants.js"></script><script src="js/utils.js"></script><script src="js/sound.js"></script><script src="js/store.js"></script><script src="js/chrome.js"></script><script src="js/help.js"></script></main></body></html>

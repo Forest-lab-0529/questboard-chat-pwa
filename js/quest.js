@@ -1,6 +1,9 @@
 const u=QB.guard(false);
 if(u){const U=QB_U;let dateStr=U.today();
- window.addEventListener('scroll',()=>{const b=document.getElementById('battle');if(b)b.classList.toggle('compact',window.scrollY>200)},{passive:true});const dateEl=document.getElementById('date');dateEl.value=dateStr;
+ let battleCompact=false;
+ window.addEventListener('scroll',()=>{const b=document.getElementById('battle');if(!b)return;
+   if(!battleCompact&&window.scrollY>300){battleCompact=true;b.classList.add('compact')}
+   else if(battleCompact&&window.scrollY<120){battleCompact=false;b.classList.remove('compact')}},{passive:true});const dateEl=document.getElementById('date');dateEl.value=dateStr;
  document.getElementById('prev').onclick=()=>{dateStr=U.addDays(dateStr,-1);dateEl.value=dateStr;render()};
  document.getElementById('next').onclick=()=>{dateStr=U.addDays(dateStr,1);dateEl.value=dateStr;render()};
  dateEl.onchange=()=>{dateStr=dateEl.value;render()};
@@ -26,9 +29,9 @@ if(u){const U=QB_U;let dateStr=U.today();
   const log=child.dailyLogs[dateStr]||{completedQuestIds:[]};
   const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid)}));
   // 承認済みお手伝いも表示
-  for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr))items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||'',done:true,help:true,points:h.approvedPoints});
+  for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.reviewedAt?new Date(h.reviewedAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
   const{placed,untimed}=U.layoutSchedule(items);
-  const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.done?' done':'');const t=document.createElement('div');
+  const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
    t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
@@ -55,10 +58,10 @@ if(u){const U=QB_U;let dateStr=U.today();
  function showDefeat(){const set=QB.load().family.battleSettings;
   const ov=document.createElement('div');ov.className='fx-overlay';
   let conf='';const colors=['#EF4444','#F59E0B','#22C55E','#3B82F6','#EC4899'];
-  for(let i=0;i<60;i++)conf+=`<span class="confetti" style="left:${Math.random()*100}%;background:${colors[i%5]};animation-delay:${Math.random()*0.8}s"></span>`;
-  ov.innerHTML=conf+`<div><div class="big">🏆</div><h2>モンスター討伐！すごい！</h2>
+  for(let i=0;i<140;i++)conf+=`<span class="confetti" style="left:${Math.random()*100}%;background:${colors[i%5]};animation-delay:${Math.random()*0.8}s"></span>`;
+  ov.innerHTML='<div class="fx-rays"></div>'+conf+`<div style="position:relative"><div class="big">🏆</div><h2>モンスター討伐！すごい！</h2>
    <p>毎日コツコツがんばった成果だね、本当におつかれさま！<br>特別ポイント +${set.defeatBonusPoints}pt をプレゼント！</p>
-   <p>🎁 さらに、次のボスが来るまでは<br>クエストでもらえるポイントと経験値に<br><b>ボーナス</b>が付くよ！いっぱい集めちゃおう！</p>
+   <p>🎁 さらに、次のボスが来るまでは<br>クエストでもらえる経験値に<br><b>ボーナス</b>が付くよ！レベルアップのチャンス！</p>
    <button class="btn">やったー！</button></div>`;
   ov.querySelector('button').onclick=()=>ov.remove();document.body.appendChild(ov)}
  function showModal(t,b){document.getElementById('mtitle').textContent=t;document.getElementById('mbody').textContent=b;document.getElementById('modal').style.display='flex'}
