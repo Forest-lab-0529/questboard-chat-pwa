@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プロフィール初期設定 | QuestBoard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1E1B4B">
+<link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="setup.html"><header class="top"><h1>⚔️ QuestBoard</h1><div class="sub">プロフィール初期設定</div></header><main>
+<div class="card"><h2>冒険者登録</h2><label>ニックネーム（1〜20文字）</label><input id="name" maxlength="20">
+<label>アバターの色</label><input id="color" type="color" value="#3B82F6">
+<label>アイコン画像（128×128に自動リサイズ）</label><input id="photo" type="file" accept="image/*"><div id="preview"></div>
+<div class="err" id="err"></div><button class="btn" id="save" style="width:100%">登録してクエストへ</button></div>
+<script src="js/firebase-config.js"></script><script src="js/constants.js"></script><script src="js/utils.js"></script><script src="js/sound.js"></script><script src="js/store.js"></script><script src="js/chrome.js"></script><script src="js/setup.js"></script></main></body></html>

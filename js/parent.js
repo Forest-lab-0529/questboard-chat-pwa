@@ -1,0 +1,41 @@
+const u=QB.guard(true);
+if(u){const sel=document.getElementById('childsel');
+ function child(db){return db.family.children[sel.value]}
+ function render(){const db=QB.load();
+  if(!sel.options.length){for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent=c.displayName;sel.appendChild(o)}sel.value=QB.childIdFor(u)}
+  const ch=child(db);
+  document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints;document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
+  const ql=document.getElementById('qlist');ql.replaceChildren();
+  ch.quests.forEach(q=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${QB_U.esc(q.title)} (${q.points}pt/${q.questType}${q.scheduledTime?' '+q.scheduledTime:''}) ${q.isActive?'':'【無効】'}</span>`;
+   const b1=document.createElement('button');b1.className='btn sub';b1.textContent=q.isActive?'無効化':'有効化';b1.onclick=()=>{const d2=QB.load();d2.family.children[sel.value].quests.find(x=>x.id===q.id).isActive=!q.isActive;QB.save(d2);render()};
+   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('物理削除しますか？')){const d2=QB.load();const c2=d2.family.children[sel.value];c2.quests=c2.quests.filter(x=>x.id!==q.id);QB.save(d2);render()}};
+   d.append(b1,b2);ql.appendChild(d)});
+  const ml=document.getElementById('mlist');ml.replaceChildren();
+  db.family.monsters.forEach(m=>{const d=document.createElement('div');d.textContent=`${m.icon} ${m.name} HP${m.maxHp} 順${m.sortOrder} ${m.isActive?'有効':'無効'}`;ml.appendChild(d)});
+  const rl=document.getElementById('rlist');rl.replaceChildren();
+  ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${r.costPoints}pt ${r.isActive?'':'【無効】'}</span>`;const b=document.createElement('button');b.className='btn sub';b.textContent='有効/無効';b.onclick=()=>{const d2=QB.load();const rr=d2.family.children[sel.value].rewards.find(x=>x.id===r.id);rr.isActive=!rr.isActive;QB.save(d2);render()};d.appendChild(b);rl.appendChild(d)});
+  const ol=document.getElementById('olist');ol.replaceChildren();
+  Object.values(db.family.children).forEach(c2=>c2.rewardOrders.forEach(o=>{if(o.status!=='pending')return;const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${o.rewardIcon} ${QB_U.esc(o.rewardTitle)}</span>`;
+   const b1=document.createElement('button');b1.className='btn';b1.textContent='交換済み';b1.onclick=()=>handleOrder(c2.uid,o.id,'redeemed');
+   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='差し戻し(返還)';b2.onclick=()=>handleOrder(c2.uid,o.id,'returned');d.append(b1,b2);ol.appendChild(d)}));
+  const hl=document.getElementById('hlist');hl.replaceChildren();
+  Object.values(db.family.children).forEach(c2=>c2.helpRequests.forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${h.requestedPoints}pt [${h.approvalStatus}]${h.reviewedByName?' 承認者: '+QB_U.esc(h.reviewedByName):''}</span>`;
+   if(h.approvalStatus==='pending'){const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>reviewHelp(c2.uid,h.id,false);d.append(b1,b2)}hl.appendChild(d)}));
+  const il=document.getElementById('ilist');il.replaceChildren();
+  Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.textContent=`${em} (${v.role})`;il.appendChild(d)});
+ }
+ function handleOrder(cid,oid,status){const db=QB.load(),ch=db.family.children[cid],o=ch.rewardOrders.find(x=>x.id===oid);if(!o||o.status!=='pending')return;
+  o.status=status;o.handledByUid=u.uid;o.handledByName=u.displayName;o.updatedAt=Date.now();
+  if(status==='returned'){ch.currentPoints+=o.costPoints;o.returnReason='';QB.ledger(ch,'return','ご褒美差し戻し返還: '+o.rewardTitle,o.costPoints,0)}QB.save(db);render()}
+ function reviewHelp(cid,hid,ok){const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='pending')return;
+  h.approvalStatus=ok?'approved':'rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
+  if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
+ sel.onchange=()=>{QB.setTargetChild(sel.value);render()};
+ document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=parseInt(document.getElementById('qpoints').value);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002');return}
+  const db=QB.load();child(db).quests.push({id:QB.uid(),title:t,questType:document.getElementById('qtype').value,scheduledTime:document.getElementById('qtime').value,weekdays:document.getElementById('qweek').value.split(',').map(s=>parseInt(s)).filter(n=>n>=0&&n<=6),targetDate:document.getElementById('qdate').value,points:p,isActive:true});QB.save(db);render()};
+ document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,parseInt(document.getElementById('bonus').value)||0));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
+ document.getElementById('madd').onclick=()=>{const db=QB.load();db.family.monsters.push({id:QB.uid(),name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',description:'',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99,isActive:true});QB.save(db);render()};
+ document.getElementById('radd').onclick=()=>{const db=QB.load();child(db).rewards.push({id:QB.uid(),title:document.getElementById('rtitle').value.trim().slice(0,30),costPoints:parseInt(document.getElementById('rcost').value)||100,icon:document.getElementById('ricon').value||'🎁',isActive:true,createdAt:Date.now()});QB.save(db);render()};
+ document.getElementById('adjbtn').onclick=()=>{const v=parseInt(document.getElementById('adj').value);if(!v||v<-1000||v>1000){alert('ERR-002: -1000〜1000の0以外');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
+ document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};QB.save(db);render()};
+ render()}

@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>親管理 | QuestBoard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1E1B4B">
+<link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="parent.html"><header class="top"><h1>⚔️ QuestBoard</h1><div class="sub">親管理</div></header><main>
+<label>対象の子ども</label><select id="childsel"></select>
+<div class="card"><h2>⚔️ クエスト管理</h2><label>クエスト名（1〜40文字）</label><input id="qtitle" maxlength="40">
+<div class="row"><div><label>種別</label><select id="qtype"><option value="daily">毎日</option><option value="weekly">曜日指定</option><option value="adhoc">特定日</option></select></div>
+<div><label>時刻</label><input id="qtime" type="time"></div><div><label>ポイント(1〜500)</label><input id="qpoints" type="number" value="15" min="1" max="500"></div></div>
+<label>曜日（weekly時: 0=日〜6=土、カンマ区切り）</label><input id="qweek" placeholder="1,3,5"><label>対象日（adhoc時）</label><input id="qdate" type="date">
+<button class="btn" id="qadd">クエスト追加</button><div id="qlist"></div></div>
+<div class="card"><h2>👹 モンスター討伐管理</h2><label>討伐特別ポイント（0〜5000）</label><input id="bonus" type="number">
+<label>討伐後EXPアップ率%（0〜300）</label><input id="boost" type="number"><button class="btn" id="bset">バトル設定を保存</button>
+<label>モンスター名</label><input id="mname"><div class="row"><div><label>アイコン</label><input id="micon" value="👾"></div><div><label>最大HP(50〜10000)</label><input id="mhp" type="number" value="200"></div><div><label>出現順</label><input id="morder" type="number" value="4"></div></div>
+<button class="btn" id="madd">モンスター追加</button><div id="mlist"></div></div>
+<div class="card"><h2>🎁 ご褒美管理</h2><label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要pt(1〜9999)</label><input id="rcost" type="number" value="100"></div></div>
+<button class="btn" id="radd">ご褒美追加</button><div id="rlist"></div></div>
+<div class="card"><h2>💰 ポイント手動調整（-1000〜1000、0以外）</h2><input id="adj" type="number"><button class="btn" id="adjbtn">調整する</button></div>
+<div class="card"><h2>🧾 ご褒美の交換・差し戻し</h2><div id="olist"></div></div>
+<div class="card"><h2>🤝 お手伝い承認</h2><div id="hlist"></div></div>
+<div class="card"><h2>✉️ 招待メール管理</h2><label>メール</label><input id="iemail" type="email"><label>ロール</label><select id="irole"><option value="member">子ども(member)</option><option value="admin">親(admin)</option></select>
+<button class="btn" id="iadd">招待を追加</button><div id="ilist"></div></div>
+<script src="js/firebase-config.js"></script><script src="js/constants.js"></script><script src="js/utils.js"></script><script src="js/sound.js"></script><script src="js/store.js"></script><script src="js/chrome.js"></script><script src="js/parent.js"></script></main></body></html>

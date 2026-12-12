@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>マイページ | QuestBoard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1E1B4B">
+<link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="mypage.html"><header class="top"><h1>⚔️ QuestBoard</h1><div class="sub">マイページ</div></header><main>
+<div class="card"><h2>プロフィール</h2><div id="cur"></div><label>ニックネーム（1〜20文字）</label><input id="name" maxlength="20">
+<label>アバターの色</label><input id="color" type="color"><label>アイコン画像</label><input id="photo" type="file" accept="image/*">
+<button class="btn" id="save">保存</button> <button class="btn sub" id="delphoto">画像を削除</button></div>
+<div class="card"><h2>通知設定</h2><p class="muted">プッシュ通知はFirebase設定後に有効になります。iOSでは「ホーム画面に追加」すると通知を受け取れます（ERR-005案内）。</p>
+<button class="btn sub" id="notify">通知を許可する</button><p class="muted" id="nstat"></p></div>
+<div class="card"><button class="btn danger" id="logout">ログアウト</button></div>
+<script src="js/firebase-config.js"></script><script src="js/constants.js"></script><script src="js/utils.js"></script><script src="js/sound.js"></script><script src="js/store.js"></script><script src="js/chrome.js"></script><script src="js/setup.js"></script></main></body></html>
