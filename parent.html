@@ -10,12 +10,22 @@
 <label>追加先</label><select id="qtarget"><option value="one">タイトルバーで選択中の子どもだけ</option><option value="all">子ども全員に一斉追加（共通クエスト）</option></select>
 <div id="qmodewrap" style="display:none"><label>共通クエストのモード</label><select id="qmode"><option value="first">先着モード（最初にクリアした1人だけ。ほかの子はクリアできない）</option><option value="each">全員モード（それぞれ全員がクリアできる）</option></select></div>
 <button class="btn" id="qadd">クエスト追加</button><div id="qlist"></div></div>
-<div class="card"><h2>👹 モンスター討伐管理</h2><label>討伐特別ポイント（0〜5000）</label><input id="bonus" type="number">
-<label>討伐後EXPアップ率%（0〜300）</label><input id="boost" type="number"><button class="btn" id="bset">バトル設定を保存</button>
+<div class="card"><h2>👹 モンスター討伐管理</h2>
+<p class="muted">半月ごと（1〜14日／15日〜月末）に兄妹共通のモンスターが出現します。ここでは「討伐したときのご褒美」と「出現するモンスター」を調整できます。</p>
+<h3 class="subsec">🏆 討伐ボーナス設定</h3>
+<label>討伐特別ポイント（0〜5000）</label><input id="bonus" type="number"><p class="muted">モンスターを倒した瞬間に、その子へプレゼントされるポイントです。</p>
+<label>討伐後EXPアップ率%（0〜300）</label><input id="boost" type="number"><p class="muted">倒してから次のモンスターが来るまで、クエストで得られる経験値がこの割合だけ増えます（子どもには計算式は見せません）。</p>
+<button class="btn" id="bset">バトル設定を保存</button>
+<h3 class="subsec">👾 登録済みモンスター（編集可）</h3><div id="mlist"></div>
+<h3 class="subsec">➕ モンスター追加・編集</h3>
 <label>モンスター名</label><input id="mname"><div class="row"><div><label>アイコン</label><input id="micon" value="👾"></div><div><label>最大HP(50〜10000)</label><input id="mhp" type="number" value="200"></div><div><label>出現順</label><input id="morder" type="number" value="4"></div></div>
-<button class="btn" id="madd">モンスター追加</button><div id="mlist"></div></div>
-<div class="card"><h2>🎁 ご褒美管理</h2><label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要pt(1〜9999)</label><input id="rcost" type="number" value="100"></div></div>
-<button class="btn" id="radd">ご褒美追加</button><div id="rlist"></div></div>
+<p class="muted">最大HPが大きいほど倒すのに時間がかかります。出現順の小さい順に半月サイクルで回ります。登録済みの「編集」を押すとここに読み込まれ、保存で上書きされます。</p>
+<button class="btn" id="madd">モンスター追加</button> <button class="btn sub" id="mcancel" style="display:none">編集をやめる</button></div>
+<div class="card"><h2>🎁 ご褒美管理</h2><p class="muted" id="rewardnote"></p>
+<h3 class="subsec">➕ ご褒美追加・編集</h3>
+<label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要pt(1〜9999)</label><input id="rcost" type="number" value="100"></div></div>
+<button class="btn" id="radd">ご褒美追加</button> <button class="btn sub" id="rcancel" style="display:none">編集をやめる</button>
+<h3 class="subsec">📋 登録済みご褒美（編集可）</h3><div id="rlist"></div></div>
 <div class="card"><h2>💰 ポイント手動調整</h2><p class="muted">※ポイントそのものを書き換えるのではなく、現在のポイントに<b>増減分</b>を足し引きします。例: 「50」と入れると+50pt追加、「-30」と入れると30pt減らします（-1000〜1000、0以外）。</p><label>増減ポイント</label><input id="adj" type="number" placeholder="例: 50 / -30"><button class="btn" id="adjbtn">増減を反映する</button></div>
 <div class="card" id="orders-card"><h2>🧾 ご褒美の交換・差し戻し</h2><div id="olist"></div></div>
 <div class="card" id="help-card"><h2>🤝 お手伝い承認</h2><div id="hlist"></div><details class="history"><summary>✅ 承認済み（直近10件・取消可）</summary><div id="approvedlist"></div></details></div>

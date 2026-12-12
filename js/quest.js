@@ -1,5 +1,6 @@
 const u=QB.guard(false);
-if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('date');dateEl.value=dateStr;
+if(u){const U=QB_U;let dateStr=U.today();
+ window.addEventListener('scroll',()=>{const b=document.getElementById('battle');if(b)b.classList.toggle('compact',window.scrollY>200)},{passive:true});const dateEl=document.getElementById('date');dateEl.value=dateStr;
  document.getElementById('prev').onclick=()=>{dateStr=U.addDays(dateStr,-1);dateEl.value=dateStr;render()};
  document.getElementById('next').onclick=()=>{dateStr=U.addDays(dateStr,1);dateEl.value=dateStr;render()};
  dateEl.onchange=()=>{dateStr=dateEl.value;render()};
@@ -17,8 +18,8 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
   const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${lv.cur}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/100 ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
   const mid=document.createElement('div');mid.innerHTML='<b style="font-size:22px">VS</b>';
   const right=document.createElement('div');
-  if(prog.isDefeated){right.innerHTML=`<div style="font-size:52px">🏆</div><div>討伐完了！平和な森</div><div class="muted" style="color:#E0E7FF">次回 ${range.next} まで獲得EXP +${set.postDefeatExpBoostPercent}%UP中！</div>`}
-  else{const pct=Math.max(0,(prog.maxHp-prog.damageDealt)/prog.maxHp*100);right.innerHTML=`<div style="font-size:52px">${prog.monsterIcon}</div><div>${prog.monsterName}</div><div class="bar" style="width:150px"><i style="width:${pct}%"></i></div><div style="font-size:11px;opacity:.8">HP（数値はヒミツ）</div>`}
+  if(prog.isDefeated){right.innerHTML=`<div class="monster-emoji" style="font-size:52px">🏆</div><div>討伐完了！平和な森</div><div class="muted" style="color:#E0E7FF">次回 ${range.next} まで獲得EXP +${set.postDefeatExpBoostPercent}%UP中！</div>`}
+  else{const pct=Math.max(0,(prog.maxHp-prog.damageDealt)/prog.maxHp*100);right.innerHTML=`<div class="monster-emoji" style="font-size:52px">${prog.monsterIcon}</div><div>${prog.monsterName}</div><div class="bar" style="width:150px"><i style="width:${pct}%"></i></div><div style="font-size:11px;opacity:.8">HP（数値はヒミツ）</div>`}
   vs.append(left,mid,right);b.appendChild(vs);
   const locked=u.role==='member'&&!U.canChildEdit(dateStr);
   document.getElementById('locknote').textContent=locked?'🔒 子どもは当日と前日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
@@ -43,12 +44,23 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
    const cw=parseInt(tl.dataset.cardW);card.style.left=(p.col*(cw+4)+2)+'px';card.style.width=cw+'px';
    tl.appendChild(card)});
  }
- function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);
-   if(r.done){QB_S.play(r.defeated?'defeat':'hit');const b=document.getElementById('battle');const d=document.createElement('div');d.className='dmg';d.style.right='30%';d.style.top='40px';d.textContent='-'+r.exp+' DAMAGE!';b.style.position='relative';b.appendChild(d);
+ function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);render();
+   if(r.done){QB_S.play(r.defeated?'defeat':'hit');
+    const b=document.getElementById('battle');b.classList.remove('compact');
+    const d=document.createElement('div');d.className='dmg';d.style.right='18%';d.style.top='46px';d.textContent='-'+r.exp+' DAMAGE!';b.appendChild(d);
+    const me=b.querySelector('.monster-emoji');if(me){me.classList.remove('shake');void me.offsetWidth;me.classList.add('shake')}
     QB_toast(`+${r.points}pt / +${r.exp}EXP${r.bonusRate?' 🎲ボーナス+'+r.bonusRate+'%!':''}`);
-    if(r.defeated)showModal('🎉 モンスター討伐！',`特別ポイント +${QB.load().family.battleSettings.defeatBonusPoints}pt獲得！次の出現日まで獲得EXPアップ中！`);
-    else if(r.levelUp){QB_S.play('levelup');showModal('レベルアップ！',`Lv.${r.level} になったよ！`)}}
-   render()}catch(e){alert(e.message)}}
+    if(r.defeated){window.scrollTo({top:0,behavior:'smooth'});showDefeat()}
+    else if(r.levelUp){QB_S.play('levelup');showModal('レベルアップ！',`Lv.${r.level} になったよ！`)}}}catch(e){alert(e.message)}}
+ function showDefeat(){const set=QB.load().family.battleSettings;
+  const ov=document.createElement('div');ov.className='fx-overlay';
+  let conf='';const colors=['#EF4444','#F59E0B','#22C55E','#3B82F6','#EC4899'];
+  for(let i=0;i<60;i++)conf+=`<span class="confetti" style="left:${Math.random()*100}%;background:${colors[i%5]};animation-delay:${Math.random()*0.8}s"></span>`;
+  ov.innerHTML=conf+`<div><div class="big">🏆</div><h2>モンスター討伐！すごい！</h2>
+   <p>毎日コツコツがんばった成果だね、本当におつかれさま！<br>特別ポイント +${set.defeatBonusPoints}pt をプレゼント！</p>
+   <p>🎁 さらに、次のボスが来るまでは<br>クエストでもらえるポイントと経験値に<br><b>ボーナス</b>が付くよ！いっぱい集めちゃおう！</p>
+   <button class="btn">やったー！</button></div>`;
+  ov.querySelector('button').onclick=()=>ov.remove();document.body.appendChild(ov)}
  function showModal(t,b){document.getElementById('mtitle').textContent=t;document.getElementById('mbody').textContent=b;document.getElementById('modal').style.display='flex'}
  render();
 }

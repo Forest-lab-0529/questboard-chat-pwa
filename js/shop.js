@@ -9,5 +9,8 @@ const u=QB.guard(false);if(u){function render(){const db=QB.load(),cid=QB.childI
  function buy(id){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid],r=child.rewards.find(x=>x.id===id);if(!confirm(`${r.icon} ${r.title} を ${r.costPoints}pt で購入してよいですか？`))return;
   if(child.currentPoints<r.costPoints){alert('ERR-002: ポイントが足りません');return}
   child.currentPoints-=r.costPoints;child.rewardOrders.unshift({id:QB.uid(),rewardId:r.id,rewardTitle:r.title,rewardIcon:r.icon,costPoints:r.costPoints,status:'pending',handledByUid:null,handledByName:null,returnReason:'',createdAt:Date.now(),updatedAt:Date.now()});
-  QB.ledger(child,'reward','ご褒美購入: '+r.title,-r.costPoints,0);QB.save(db);QB_toast('購入しました。親に通知しました（本番ではFCM）');render()}
+  QB.ledger(child,'reward','ご褒美購入: '+r.title,-r.costPoints,0);QB.save(db);render();
+  const ov=document.createElement('div');ov.className='fx-overlay';ov.style.background='radial-gradient(circle,rgba(254,249,195,.94),rgba(245,158,11,.85))';
+  ov.innerHTML=`<div><div class="big">${r.icon}</div><h2>ご褒美ゲット！</h2><p>${QB_U.esc(r.title)} を購入したよ！<br>親に知らせたから、交換してもらってね。</p><button class="btn">やったー！</button></div>`;
+  ov.querySelector('button').onclick=()=>ov.remove();document.body.appendChild(ov);setTimeout(()=>ov.remove(),6000)}
  render()}

@@ -14,5 +14,7 @@ const u=QB.guard(false);if(u){const U=QB_U;document.getElementById('date').value
     'err-memo':document.getElementById('memo').value.length>100?'100文字以内にしてください':''};
   let bad=false;for(const[id,msg]of Object.entries(errs)){document.getElementById(id).textContent=msg;if(msg)bad=true}
   if(bad)return;
-  const db=QB.load(),cid=QB.childIdFor(u);db.family.children[cid].helpRequests.unshift({id:QB.uid(),title:t,targetDate:document.getElementById('date').value,scheduledTime:document.getElementById('time').value,requestedPoints:p,approvedPoints:null,approvalStatus:'pending',reviewedByUid:null,reviewedByName:null,memo:document.getElementById('memo').value.slice(0,100),createdAt:Date.now(),reviewedAt:null});QB.save(db);QB_toast('申請しました');render()};
+  const db=QB.load(),cid=QB.childIdFor(u);db.family.children[cid].helpRequests.unshift({id:QB.uid(),title:t,targetDate:document.getElementById('date').value,scheduledTime:document.getElementById('time').value,requestedPoints:p,approvedPoints:null,approvalStatus:'pending',reviewedByUid:null,reviewedByName:null,memo:document.getElementById('memo').value.slice(0,100),createdAt:Date.now(),reviewedAt:null});QB.save(db);document.getElementById('title').value='';document.getElementById('memo').value='';document.getElementById('points').value=30;
+  const sb=document.getElementById('success');sb.textContent='✅ 申請できました！親の承認を待ってね。申請中の欄に入っています。';sb.style.display='block';
+  QB_toast('✅ 申請できました');render();window.scrollTo({top:0,behavior:'smooth'})};
  render()}

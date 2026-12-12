@@ -1,5 +1,5 @@
 const u=QB.guard(true);
-if(u){const sel={get value(){return QB.childIdFor(u)}};
+if(u){let editingMonster=null,editingReward=null;const sel={get value(){return QB.childIdFor(u)}};
  function child(db){return db.family.children[sel.value]}
  function render(){const db=QB.load();
   const ch=child(db);
@@ -15,9 +15,16 @@ if(u){const sel={get value(){return QB.childIdFor(u)}};
    const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('物理削除しますか？')){const d2=QB.load();const c2=d2.family.children[sel.value];c2.quests=c2.quests.filter(x=>x.id!==q.id);QB.save(d2);render()}};
    d.append(b1,b2);ql.appendChild(d)});
   const ml=document.getElementById('mlist');ml.replaceChildren();
-  db.family.monsters.forEach(m=>{const d=document.createElement('div');d.textContent=`${m.icon} ${m.name} HP${m.maxHp} 順${m.sortOrder} ${m.isActive?'有効':'無効'}`;ml.appendChild(d)});
+  [...db.family.monsters].sort((a,b)=>a.sortOrder-b.sortOrder).forEach(m=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${m.icon} ${QB_U.esc(m.name)} HP${m.maxHp} 順${m.sortOrder} ${m.isActive?'':'【無効】'}</span>`;
+   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingMonster=m.id;document.getElementById('mname').value=m.name;document.getElementById('micon').value=m.icon;document.getElementById('mhp').value=m.maxHp;document.getElementById('morder').value=m.sortOrder;document.getElementById('madd').textContent='編集を保存';document.getElementById('mcancel').style.display='';document.getElementById('mname').scrollIntoView({behavior:'smooth'})};
+   const bt=document.createElement('button');bt.className='btn sub';bt.textContent=m.isActive?'無効化':'有効化';bt.onclick=()=>{const d2=QB.load();const mm=d2.family.monsters.find(x=>x.id===m.id);mm.isActive=!mm.isActive;QB.save(d2);render()};
+   d.append(be,bt);ml.appendChild(d)});
+  document.getElementById('rewardnote').textContent=`ここで追加・編集したご褒美は、タイトルバーで選択中の ${ch.displayName} のショップに表示されます。`;
   const rl=document.getElementById('rlist');rl.replaceChildren();
-  ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${r.costPoints}pt ${r.isActive?'':'【無効】'}</span>`;const b=document.createElement('button');b.className='btn sub';b.textContent='有効/無効';b.onclick=()=>{const d2=QB.load();const rr=d2.family.children[sel.value].rewards.find(x=>x.id===r.id);rr.isActive=!rr.isActive;QB.save(d2);render()};d.appendChild(b);rl.appendChild(d)});
+  ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${r.costPoints}pt ${r.isActive?'':'【無効】'}</span>`;
+   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingReward=r.id;document.getElementById('rtitle').value=r.title;document.getElementById('ricon').value=r.icon;document.getElementById('rcost').value=r.costPoints;document.getElementById('radd').textContent='編集を保存';document.getElementById('rcancel').style.display='';document.getElementById('rtitle').scrollIntoView({behavior:'smooth'})};
+   const b=document.createElement('button');b.className='btn sub';b.textContent=r.isActive?'無効化':'有効化';b.onclick=()=>{const d2=QB.load();const rr=d2.family.children[sel.value].rewards.find(x=>x.id===r.id);rr.isActive=!rr.isActive;QB.save(d2);render()};
+   d.append(be,b);rl.appendChild(d)});
   const ol=document.getElementById('olist');ol.replaceChildren();
   Object.values(db.family.children).forEach(c2=>c2.rewardOrders.forEach(o=>{if(o.status!=='pending')return;const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${o.rewardIcon} ${QB_U.esc(o.rewardTitle)}</span>`;
    const b1=document.createElement('button');b1.className='btn';b1.textContent='交換済み';b1.onclick=()=>handleOrder(c2.uid,o.id,'redeemed');
@@ -52,8 +59,18 @@ if(u){const sel={get value(){return QB.childIdFor(u)}};
   }else child(db).quests.push({id:QB.uid(),...base,commonId:null,commonMode:null});
   QB.save(db);render()};
  document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,parseInt(document.getElementById('bonus').value)||0));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
- document.getElementById('madd').onclick=()=>{const db=QB.load();db.family.monsters.push({id:QB.uid(),name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',description:'',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99,isActive:true});QB.save(db);render()};
- document.getElementById('radd').onclick=()=>{const db=QB.load();child(db).rewards.push({id:QB.uid(),title:document.getElementById('rtitle').value.trim().slice(0,30),costPoints:parseInt(document.getElementById('rcost').value)||100,icon:document.getElementById('ricon').value||'🎁',isActive:true,createdAt:Date.now()});QB.save(db);render()};
+ document.getElementById('mcancel').onclick=()=>{editingMonster=null;document.getElementById('madd').textContent='モンスター追加';document.getElementById('mcancel').style.display='none'};
+ document.getElementById('madd').onclick=()=>{const db=QB.load();const vals={name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99};
+  if(editingMonster){Object.assign(db.family.monsters.find(x=>x.id===editingMonster),vals);editingMonster=null;document.getElementById('madd').textContent='モンスター追加';document.getElementById('mcancel').style.display='none';QB_toast('モンスターを更新しました')}
+  else{db.family.monsters.push({id:QB.uid(),description:'',isActive:true,...vals});QB_toast('モンスターを追加しました')}
+  QB.save(db);render()};
+ document.getElementById('rcancel').onclick=()=>{editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none'};
+ document.getElementById('radd').onclick=()=>{const title=document.getElementById('rtitle').value.trim(),cost=parseInt(document.getElementById('rcost').value);
+  if(!title||title.length>30||!(cost>=1&&cost<=9999)){alert('ERR-002: 名前1〜30文字、必要ptは1〜9999です');return}
+  const db=QB.load(),ch=child(db);const vals={title,costPoints:cost,icon:document.getElementById('ricon').value||'🎁'};
+  if(editingReward){Object.assign(ch.rewards.find(x=>x.id===editingReward),vals);editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none';QB_toast(`${ch.displayName} のご褒美を更新しました`)}
+  else{ch.rewards.push({id:QB.uid(),isActive:true,createdAt:Date.now(),...vals});QB_toast(`${ch.displayName} のショップに「${title}」を追加しました`)}
+  QB.save(db);document.getElementById('rtitle').value='';render()};
  document.getElementById('adjbtn').onclick=()=>{const v=parseInt(document.getElementById('adj').value);if(!v||v<-1000||v>1000){alert('ERR-002: -1000〜1000の0以外');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
  document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};QB.save(db);render()};
  function cancelHelp(cid,hid){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;

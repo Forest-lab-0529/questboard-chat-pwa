@@ -6,7 +6,7 @@
  const page=document.body.dataset.page;
  // タイトルバー: ログイン者アイコン＋名前、親は代行対象プルダウン
  const lu=document.getElementById('loginuser');
- if(lu){lu.appendChild(window.QB_avatar(u,30));const nm=document.createElement('span');nm.textContent=u.displayName;lu.appendChild(nm)}
+ if(lu){lu.title=u.displayName;lu.appendChild(window.QB_avatar(u,30))}
  const ts=document.getElementById('targetsel');
  if(ts&&u.role==='admin'){const db=window.QB.load();const sel=document.createElement('select');sel.title='代行対象の子ども';
    for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent='代行: '+c.displayName;if(c.uid===window.QB.childIdFor(u))o.selected=true;sel.appendChild(o)}

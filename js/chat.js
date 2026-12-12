@@ -12,7 +12,7 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
    const n=document.createElement('div');n.className='meta';n.textContent=mine?hm(m.createdAt):m.senderName+' '+hm(m.createdAt);
    wrap.append(b,n);d.appendChild(wrap);box.appendChild(d)});
   box.scrollTop=box.scrollHeight;markRead()}
- document.getElementById('send').onclick=()=>{const t=document.getElementById('text').value.trim();if(!t||t.length>1000){alert('ERR-002: 1〜1000文字');return}
+ document.getElementById('send').onclick=()=>{const t=document.getElementById('text').value.trim();if(!t||t.length>100){alert('ERR-002: 1〜100文字');return}
   const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);r.messages.push({id:QB.uid(),senderId:u.uid,senderName:u.displayName,senderColor:u.avatarColor,senderPhotoURL:u.photoURL||'',content:t,createdAt:Date.now()});
   r.lastMessageText=t.slice(0,50);r.lastMessageAt=Date.now();r.readStatus[u.uid]=Date.now();QB.save(db);document.getElementById('text').value='';render()};
  setInterval(render,3000);render()}
