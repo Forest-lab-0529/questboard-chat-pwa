@@ -13,7 +13,7 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
    wrap.append(b,n);d.appendChild(wrap);box.appendChild(d)});
   box.scrollTop=box.scrollHeight;markRead()}
  const textEl=document.getElementById('text');
- textEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('send').click()}});
+ /* Enterは改行のみ。送信は送信ボタンのみ */
  document.getElementById('send').onclick=()=>{const t=textEl.value.trim();if(!t||t.length>100){alert('ERR-002: 1〜100文字');return}
   const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);r.messages.push({id:QB.uid(),senderId:u.uid,senderName:u.displayName,senderColor:u.avatarColor,senderPhotoURL:u.photoURL||'',content:t,createdAt:Date.now()});
   r.lastMessageText=t.slice(0,50);r.lastMessageAt=Date.now();r.readStatus[u.uid]=Date.now();QB.save(db);document.getElementById('text').value='';render()};
