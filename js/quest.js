@@ -52,7 +52,7 @@ if(u){const U=QB_U;let dateStr=U.today();
     const b=document.getElementById('battle');b.classList.remove('compact');
     const d=document.createElement('div');d.className='dmg';d.style.right='18%';d.style.top='46px';d.textContent='-'+r.exp+' DAMAGE!';b.appendChild(d);
     const me=b.querySelector('.monster-emoji');if(me){me.classList.remove('shake');void me.offsetWidth;me.classList.add('shake')}
-    QB_toast(`+${r.points}pt / +${r.exp}EXP${r.bonusRate?' 🎲ボーナス+'+r.bonusRate+'%!':''}`);
+    QB_toast(`+${r.points}pt / +${r.exp}EXP`);
     if(r.defeated){window.scrollTo({top:0,behavior:'smooth'});showDefeat()}
     else if(r.levelUp){QB_S.play('levelup');showModal('レベルアップ！',`Lv.${r.level} になったよ！`)}}}catch(e){alert(e.message)}}
  function showDefeat(){const set=QB.load().family.battleSettings;

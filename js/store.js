@@ -72,12 +72,12 @@
   }else{ // 達成: 初回は抽選+討伐後ブースト、再達成は初回同額
    let p,e,rate;
    if(log.awardedPointsMap[questId]!=null){p=log.awardedPointsMap[questId];e=log.awardedExpMap[questId];rate=log.bonusRateMap[questId]||0}
-   else{rate=U.rollBonusRate();p=U.bonusPoints(q.points,rate);e=prog.isDefeated?U.boostedExp(q.points,set.postDefeatExpBoostPercent):q.points;log.awardedPointsMap[questId]=p;log.awardedExpMap[questId]=e;log.bonusRateMap[questId]=rate}
+   else{rate=0;p=q.points;e=prog.isDefeated?U.boostedExp(q.points,set.postDefeatExpBoostPercent):q.points;log.awardedPointsMap[questId]=p;log.awardedExpMap[questId]=e;log.bonusRateMap[questId]=0}
    log.completedQuestIds.push(questId);log.comboCount=log.completedQuestIds.length;
    child.currentPoints+=p;const before=U.levelOf(child.totalExp).level;child.totalExp+=e;const after=U.levelOf(child.totalExp).level;
    prog.damageDealt+=e;let defeated=false;
    if(!prog.isDefeated&&prog.damageDealt>=prog.maxHp){prog.isDefeated=true;prog.defeatedAt=Date.now();prog.bonusAwarded=true;child.currentPoints+=set.defeatBonusPoints;ledger(child,'monster_defeat','モンスター討伐特別報酬: '+prog.monsterName,set.defeatBonusPoints,0);defeated=true}
-   ledger(child,'quest',q.title+(rate?'（ボーナス+'+rate+'%）':''),p,e);
+   ledger(child,'quest',q.title,p,e);
    result={done:true,points:p,exp:e,bonusRate:rate,levelUp:after>before,level:after,defeated};
   }
   log.updatedAt=Date.now();save(db);return result;
