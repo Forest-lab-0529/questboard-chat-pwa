@@ -39,7 +39,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
   const maxCols=Math.max(1,...placed.map(p=>p.cols));const cardW=Math.round(tl.parentElement.clientWidth*0.45);tl.dataset.cardW=cardW;tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*(cardW+4))+'px';
-  const HOUR_PX=56,START_MIN=6*60;
+  const HOUR_PX=84,START_MIN=6*60;
   for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}
   placed.forEach(p=>{const card=qcard(p);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
    card.style.top=Math.max(0,(s-START_MIN)/60*HOUR_PX)+'px';
@@ -50,9 +50,10 @@ if(u){const U=QB_U;let dateStr=U.today();
  function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);render();
    if(r.done){QB_S.play(r.defeated?'defeat':'hit');
     const b=document.getElementById('battle');b.classList.remove('compact');
-    const d=document.createElement('div');d.className='dmg';d.style.right='18%';d.style.top='46px';d.textContent='-'+r.exp+' DAMAGE!';b.appendChild(d);
+    const d=document.createElement('div');d.className='dmg';d.style.right='14%';d.style.top='30px';d.textContent='-'+r.exp+'ダメージ！';b.appendChild(d);
+    const weapons=['⚔️','🗡️','🪄','🔮','💫','🌀','🔨','🌪️','🪨','⚡','🔥','❄️'];
+    const fx=document.createElement('div');fx.className='atk-fx';fx.textContent=weapons[Math.floor(Math.random()*weapons.length)];b.appendChild(fx);setTimeout(()=>fx.remove(),700);
     const me=b.querySelector('.monster-emoji');if(me){me.classList.remove('shake');void me.offsetWidth;me.classList.add('shake')}
-    QB_toast(`+${r.points}pt / +${r.exp}EXP`);
     if(r.defeated){window.scrollTo({top:0,behavior:'smooth'});showDefeat()}
     else if(r.levelUp){QB_S.play('levelup');showModal('レベルアップ！',`Lv.${r.level} になったよ！`)}}}catch(e){alert(e.message)}}
  function showDefeat(){const set=QB.load().family.battleSettings;

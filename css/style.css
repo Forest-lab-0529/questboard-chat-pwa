@@ -127,3 +127,15 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 @keyframes rays{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .fx-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0 10deg,transparent 10deg 20deg);animation:rays 14s linear infinite;pointer-events:none}
 .fx-overlay .big{font-size:88px}
+
+/* 2026-12-13 第8弾 */
+.timeline{height:1428px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 41px,#E5E7EB 41px,#E5E7EB 42px),repeating-linear-gradient(to bottom,transparent 0,transparent 83px,var(--bronze) 83px,var(--bronze) 84px)}
+.atk-fx{position:absolute;left:22%;top:34px;font-size:46px;z-index:6;pointer-events:none;animation:atkFly .65s ease-out forwards;text-shadow:0 0 12px #FDE047}
+@keyframes atkFly{0%{transform:translate(0,10px) rotate(-30deg) scale(.6);opacity:0}25%{opacity:1}70%{transform:translate(46vw,-6px) rotate(160deg) scale(1.5);opacity:1}100%{transform:translate(52vw,0) rotate(220deg) scale(1.8);opacity:0}}
+.dmg{font-size:28px;color:#FDE047}
+.qlist-item{border:2px solid var(--bronze);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+.qlist-item .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qlist-item .qname{font-weight:800;font-size:15px}
+.qlist-item .qmeta{color:var(--muted);font-size:12px;margin-top:2px}
+.qlist-item .qbtns{display:flex;gap:6px}
+.qlist-item .qbtns .btn{padding:5px 12px;font-size:12px;flex:0 0 auto}
