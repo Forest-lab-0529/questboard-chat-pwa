@@ -28,19 +28,19 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr))items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||'',done:true,help:true,points:h.approvedPoints});
   const{placed,untimed}=U.layoutSchedule(items);
   const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.done?' done':'');const t=document.createElement('div');
-   const timeLabel=it.scheduledTime?` ${it.scheduledTime}〜${it.scheduledEndTime||''}`:'';
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
-   t.textContent=`${it.title}（${it.points}pt）${timeLabel}${commonLabel}`;d.appendChild(t);
+   t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
    if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked||!!it.takenBy;btn.onclick=()=>doToggle(it);row.appendChild(btn);d.appendChild(row)}return d};
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
+  const maxCols=Math.max(1,...placed.map(p=>p.cols));tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*132)+'px';
   const HOUR_PX=56,START_MIN=6*60;
   for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}
   placed.forEach(p=>{const card=qcard(p);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
    card.style.top=Math.max(0,(s-START_MIN)/60*HOUR_PX)+'px';
    card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
-   card.style.left=`calc(${p.col/p.cols*100}% + 2px)`;card.style.width=`calc(${100/p.cols}% - 4px)`;
+   card.style.left=(p.col*132+2)+'px';card.style.width='128px';
    tl.appendChild(card)});
  }
  function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);
