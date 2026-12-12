@@ -19,7 +19,7 @@
           'user-mama':{uid:'user-mama',email:'mama@demo.local',displayName:'ママ',avatarColor:'#7C3AED',photoURL:'',role:'admin',familyId:fam},
           'kid-g4':{uid:'kid-g4',email:'g4@demo.local',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',role:'member',familyId:fam},
           'kid-yo':{uid:'kid-yo',email:'yo@demo.local',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',role:'member',familyId:fam}},
-   family:{familyName:'マイファミリー',pointPerYen:0.1,battleSettings:{defeatBonusPoints:100,postDefeatExpBoostPercent:20,updatedAt:Date.now()},
+   family:{familyName:'マイファミリー',pointPerYen:10,pointRateV2:true,battleSettings:{defeatBonusPoints:100,postDefeatExpBoostPercent:20,updatedAt:Date.now()},
     monsters:[{id:'m1',name:'スラりん',icon:'🟢',description:'ぷるぷる震える森の小さなモンスター。毎日の歯みがきや片付けで倒せるぞ！',maxHp:150,sortOrder:1,isActive:true},
               {id:'m2',name:'ゴブリン隊長',icon:'👺',description:'ちょっと手ごわいイタズラ好きの隊長。お手伝いも合わせて集中攻撃しよう！',maxHp:250,sortOrder:2,isActive:true},
               {id:'m3',name:'フレアドラゴン',icon:'🐉',description:'炎をまとう強大なドラゴン！兄妹それぞれが自分の力で立ち向かう大ボスだ！',maxHp:400,sortOrder:3,isActive:true}],
@@ -27,7 +27,7 @@
   for(const[id,k]of Object.entries(kids))db.family.children[id]={...k,...mk(id)};
   return db;
  }
- function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family)return d}catch(e){}const d=seed();save(d);return d}
+ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;save(d)}return d}}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
  function login(email,password){email=(email||'').trim().toLowerCase();const db=load();const allow=db.allowed[email];

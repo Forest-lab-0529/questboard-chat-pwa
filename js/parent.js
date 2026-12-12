@@ -1,7 +1,7 @@
 const u=QB.guard(true);
 if(u){let editingMonster=null,editingReward=null;
- const rate=()=>QB.load().family.pointPerYen||0.1;
- const yen=pt=>Math.round(pt/rate()).toLocaleString('ja-JP')+'円';
+ const rate=()=>QB.load().family.pointPerYen||10;
+ const yen=pt=>(pt/rate()).toLocaleString('ja-JP',{maximumFractionDigits:2})+'円';
  const toPt=y=>Math.round(y*rate());const sel={get value(){return QB.childIdFor(u)}};
  function child(db){return db.family.children[sel.value]}
  function render(){const db=QB.load();
@@ -11,7 +11,7 @@ if(u){let editingMonster=null,editingReward=null;
    if(po||ph){const b=document.createElement('button');b.className='alertbar';b.textContent=`⚠️ 確認が必要です: ${po?`ご褒美の交換申請 ${po}件`:''}${po&&ph?' / ':''}${ph?`お手伝い承認待ち ${ph}件`:''}（タップで移動）`;
      b.onclick=()=>document.getElementById(po?'orders-card':'help-card').scrollIntoView({behavior:'smooth'});ab.appendChild(b)}}
   document.getElementById('childpoints').textContent=`${ch.displayName} の現在残高: ${yen(ch.currentPoints)}（${ch.currentPoints}pt・累計EXP ${ch.totalExp}）`;
-  document.getElementById('bonus').value=Math.round(db.family.battleSettings.defeatBonusPoints/rate());document.getElementById('rate').value=rate();document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
+  document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints/rate();document.getElementById('rate').value=rate();document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
   const ql=document.getElementById('qlist');ql.replaceChildren();
   const typeLabel={daily:'毎日',weekly:'曜日指定',adhoc:'特定日'};
   ch.quests.forEach(q=>{const d=document.createElement('div');d.className='qlist-item';
@@ -31,7 +31,7 @@ if(u){let editingMonster=null,editingReward=null;
   document.getElementById('rewardnote').textContent=`ここで追加・編集したご褒美は、タイトルバーで選択中の ${ch.displayName} のショップに表示されます。`;
   const rl=document.getElementById('rlist');rl.replaceChildren();
   ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${yen(r.costPoints)} ${r.isActive?'':'【無効】'}</span>`;
-   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingReward=r.id;document.getElementById('rtitle').value=r.title;document.getElementById('ricon').value=r.icon;document.getElementById('rcost').value=Math.round(r.costPoints/rate());document.getElementById('radd').textContent='編集を保存';document.getElementById('rcancel').style.display='';document.getElementById('rtitle').scrollIntoView({behavior:'smooth'})};
+   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingReward=r.id;document.getElementById('rtitle').value=r.title;document.getElementById('ricon').value=r.icon;document.getElementById('rcost').value=r.costPoints/rate();document.getElementById('radd').textContent='編集を保存';document.getElementById('rcancel').style.display='';document.getElementById('rtitle').scrollIntoView({behavior:'smooth'})};
    const b=document.createElement('button');b.className='btn sub';b.textContent=r.isActive?'無効化':'有効化';b.onclick=()=>{const d2=QB.load();const rr=d2.family.children[sel.value].rewards.find(x=>x.id===r.id);rr.isActive=!rr.isActive;QB.save(d2);render()};
    d.append(be,b);rl.appendChild(d)});
   const ol=document.getElementById('olist');ol.replaceChildren();
@@ -55,7 +55,7 @@ if(u){let editingMonster=null,editingReward=null;
   h.approvalStatus=ok?'approved':'rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
   if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
  document.getElementById('qtarget').onchange=e=>{document.getElementById('qmodewrap').style.display=e.target.value==='all'?'block':'none'};
- document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=toPt(parseInt(document.getElementById('qpoints').value)||0);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、報酬は円で入力してください');return}
+ document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=toPt(parseFloat(document.getElementById('qpoints').value)||0);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、報酬は円で入力してください');return}
   const start=document.getElementById('qtime').value,end=document.getElementById('qendtime').value;
   if(start&&end&&end<=start){alert('ERR-002: 終了時刻は開始時刻より後にしてください');return}
   const weekdays=[...document.querySelectorAll('#qweek input:checked')].map(x=>parseInt(x.value));
@@ -67,20 +67,20 @@ if(u){let editingMonster=null,editingReward=null;
     QB_toast('子ども全員に共通クエストを追加しました（'+(mode==='first'?'先着':'全員')+'モード）');
   }else child(db).quests.push({id:QB.uid(),...base,commonId:null,commonMode:null});
   QB.save(db);render()};
- document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,toPt(parseInt(document.getElementById('bonus').value)||0)));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
+ document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,toPt(parseFloat(document.getElementById('bonus').value)||0)));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
  document.getElementById('mcancel').onclick=()=>{editingMonster=null;document.getElementById('madd').textContent='モンスター追加';document.getElementById('mcancel').style.display='none'};
  document.getElementById('madd').onclick=()=>{const db=QB.load();const vals={name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99};
   if(editingMonster){Object.assign(db.family.monsters.find(x=>x.id===editingMonster),vals);editingMonster=null;document.getElementById('madd').textContent='モンスター追加';document.getElementById('mcancel').style.display='none';QB_toast('モンスターを更新しました')}
   else{db.family.monsters.push({id:QB.uid(),description:'',isActive:true,...vals});QB_toast('モンスターを追加しました')}
   QB.save(db);render()};
  document.getElementById('rcancel').onclick=()=>{editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none'};
- document.getElementById('radd').onclick=()=>{const title=document.getElementById('rtitle').value.trim(),cost=toPt(parseInt(document.getElementById('rcost').value)||0);
+ document.getElementById('radd').onclick=()=>{const title=document.getElementById('rtitle').value.trim(),cost=toPt(parseFloat(document.getElementById('rcost').value)||0);
   if(!title||title.length>30||!(cost>=1&&cost<=9999)){alert('ERR-002: 名前1〜30文字、必要金額は円で入力してください');return}
   const db=QB.load(),ch=child(db);const vals={title,costPoints:cost,icon:document.getElementById('ricon').value||'🎁'};
   if(editingReward){Object.assign(ch.rewards.find(x=>x.id===editingReward),vals);editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none';QB_toast(`${ch.displayName} のご褒美を更新しました`)}
   else{ch.rewards.push({id:QB.uid(),isActive:true,createdAt:Date.now(),...vals});QB_toast(`${ch.displayName} のショップに「${title}」を追加しました`)}
   QB.save(db);document.getElementById('rtitle').value='';render()};
- document.getElementById('adjbtn').onclick=()=>{const v=toPt(parseInt(document.getElementById('adj').value)||0);if(!v||v<-1000||v>1000){alert('ERR-002: 増減金額を円で入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
+ document.getElementById('adjbtn').onclick=()=>{const v=toPt(parseFloat(document.getElementById('adj').value)||0);if(!v||v<-1000||v>1000){alert('ERR-002: 増減金額を円で入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
  document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};QB.save(db);render()};
  function cancelHelp(cid,hid){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;
   const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='approved')return;

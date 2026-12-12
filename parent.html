@@ -5,7 +5,7 @@
 <div id="alertbar"></div><div class="childpoints" id="childpoints"></div>
 <div class="card"><h2>⚔️ クエスト管理</h2><label>クエスト名（1〜40文字）</label><input id="qtitle" maxlength="40">
 <div class="row"><div><label>種別</label><select id="qtype"><option value="daily">毎日</option><option value="weekly">曜日指定</option><option value="adhoc">特定日</option></select></div>
-<div><label>開始時刻</label><input id="qtime" type="time"></div><div><label>終了時刻</label><input id="qendtime" type="time"></div><div><label>報酬（円）</label><input id="qpoints" type="number" value="150" min="10" step="10"></div></div>
+<div><label>開始時刻</label><input id="qtime" type="time"></div><div><label>終了時刻</label><input id="qendtime" type="time"></div><div><label>報酬（円）</label><input id="qpoints" type="number" value="1.5" min="0.1" step="0.1"></div></div>
 <label>曜日（曜日指定のときにチェック）</label><div class="weekchecks" id="qweek"><label><input type="checkbox" value="0">日</label><label><input type="checkbox" value="1">月</label><label><input type="checkbox" value="2">火</label><label><input type="checkbox" value="3">水</label><label><input type="checkbox" value="4">木</label><label><input type="checkbox" value="5">金</label><label><input type="checkbox" value="6">土</label></div><label>対象日（adhoc時）</label><input id="qdate" type="date">
 <label>追加先</label><select id="qtarget"><option value="one">タイトルバーで選択中の子どもだけ</option><option value="all">子ども全員に一斉追加（共通クエスト）</option></select>
 <div id="qmodewrap" style="display:none"><label>共通クエストのモード</label><select id="qmode"><option value="first">先着モード（最初にクリアした1人だけ。ほかの子はクリアできない）</option><option value="each">全員モード（それぞれ全員がクリアできる）</option></select></div>
@@ -23,10 +23,10 @@
 <button class="btn" id="madd">モンスター追加</button> <button class="btn sub" id="mcancel" style="display:none">編集をやめる</button></div>
 <div class="card"><h2>🎁 ご褒美管理</h2><p class="muted" id="rewardnote"></p>
 <h3 class="subsec">➕ ご褒美追加・編集</h3>
-<label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要金額（円）</label><input id="rcost" type="number" value="1000" step="10"></div></div>
+<label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要金額（円）</label><input id="rcost" type="number" value="10" step="0.1"></div></div>
 <button class="btn" id="radd">ご褒美追加</button> <button class="btn sub" id="rcancel" style="display:none">編集をやめる</button>
 <h3 class="subsec">📋 登録済みご褒美（編集可）</h3><div id="rlist"></div></div>
-<div class="card"><h2>💰 ポイント手動調整</h2><p class="muted">※残高そのものを書き換えるのではなく、現在の残高に<b>増減分</b>を足し引きします。例: 「500」と入れると500円分追加、「-300」と入れると300円分減らします。</p><label>増減金額（円）</label><input id="adj" type="number" placeholder="例: 500 / -300" step="10"><button class="btn" id="adjbtn">増減を反映する</button></div>
+<div class="card"><h2>💰 ポイント手動調整</h2><p class="muted">※残高そのものを書き換えるのではなく、現在の残高に<b>増減分</b>を足し引きします。例: 「5」と入れると5円分（50pt）追加、「-3」と入れると3円分（30pt）減らします。</p><label>増減金額（円）</label><input id="adj" type="number" placeholder="例: 5 / -3" step="0.1"><button class="btn" id="adjbtn">増減を反映する</button></div>
 <div class="card" id="orders-card"><h2>🧾 ご褒美の交換・差し戻し</h2><div id="olist"></div></div>
 <div class="card" id="help-card"><h2>🤝 お手伝い承認</h2><div id="hlist"></div><details class="history"><summary>✅ 承認済み（直近10件・取消可）</summary><div id="approvedlist"></div></details></div>
 <div class="card"><h2>💱 ポイント単価設定</h2><p class="muted">親管理画面では金額（円）で表示・入力し、子どもの画面ではポイントで表示します。換算レートを変更できます。</p><label>1円 = 何ポイント？</label><input id="rate" type="number" step="0.01" min="0.01"><button class="btn" id="ratesave">単価を保存</button></div>
