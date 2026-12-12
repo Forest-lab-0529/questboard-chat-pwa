@@ -23,16 +23,25 @@ if(u){const U=QB_U;let dateStr=U.today();const dateEl=document.getElementById('d
   const locked=u.role==='member'&&!U.canChildEdit(dateStr);
   document.getElementById('locknote').textContent=locked?'🔒 子どもは当日と前日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
   const log=child.dailyLogs[dateStr]||{completedQuestIds:[]};
-  const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id)}));
+  const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid)}));
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr))items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||'',done:true,help:true,points:h.approvedPoints});
   const{placed,untimed}=U.layoutSchedule(items);
-  const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.done?' done':'');const t=document.createElement('div');t.textContent=`${it.title}（${it.points}pt）`;d.appendChild(t);
-   if(!it.help){const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked;btn.onclick=()=>doToggle(it);d.appendChild(btn)}return d};
+  const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.done?' done':'');const t=document.createElement('div');
+   const timeLabel=it.scheduledTime?` ${it.scheduledTime}〜${it.scheduledEndTime||''}`:'';
+   const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
+   t.textContent=`${it.title}（${it.points}pt）${timeLabel}${commonLabel}`;d.appendChild(t);
+   if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
+   if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked||!!it.takenBy;btn.onclick=()=>doToggle(it);row.appendChild(btn);d.appendChild(row)}return d};
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
-  for(let h=6;h<23;h++){const slot=document.createElement('div');slot.className='slot';const tm=document.createElement('div');tm.className='time';tm.textContent=String(h).padStart(2,'0')+':00';const cells=document.createElement('div');cells.className='cells';
-   placed.filter(p=>parseInt(p.scheduledTime)<h+1&&parseInt(p.scheduledTime)>=h).forEach(p=>cells.appendChild(qcard(p)));slot.append(tm,cells);tl.appendChild(slot)}
+  const HOUR_PX=56,START_MIN=6*60;
+  for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}
+  placed.forEach(p=>{const card=qcard(p);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
+   card.style.top=Math.max(0,(s-START_MIN)/60*HOUR_PX)+'px';
+   card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
+   card.style.left=`calc(${p.col/p.cols*100}% + 2px)`;card.style.width=`calc(${100/p.cols}% - 4px)`;
+   tl.appendChild(card)});
  }
  function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);
    if(r.done){QB_S.play(r.defeated?'defeat':'hit');const b=document.getElementById('battle');const d=document.createElement('div');d.className='dmg';d.style.right='30%';d.style.top='40px';d.textContent='-'+r.exp+' DAMAGE!';b.style.position='relative';b.appendChild(d);

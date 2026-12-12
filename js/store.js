@@ -6,10 +6,10 @@
   const kids={'kid-g4':{uid:'kid-g4',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',currentPoints:120,totalExp:140},
               'kid-yo':{uid:'kid-yo',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',currentPoints:60,totalExp:40}};
   const mk=(childUid)=>({quests:[
-    {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',weekdays:[],targetDate:'',points:10,isActive:true},
-    {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',weekdays:[],targetDate:'',points:20,isActive:true},
-    {id:uid(),title:'お片付け',questType:'daily',scheduledTime:'18:30',weekdays:[],targetDate:'',points:15,isActive:true},
-    {id:uid(),title:'お風呂そうじ',questType:'weekly',scheduledTime:'',weekdays:[6],targetDate:'',points:30,isActive:true}],
+    {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',scheduledEndTime:'07:15',weekdays:[],targetDate:'',points:10,isActive:true},
+    {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',scheduledEndTime:'17:00',weekdays:[],targetDate:'',points:20,isActive:true},
+    {id:uid(),title:'お片付け',questType:'daily',scheduledTime:'18:30',scheduledEndTime:'19:00',weekdays:[],targetDate:'',points:15,isActive:true},
+    {id:uid(),title:'お風呂そうじ',questType:'weekly',scheduledTime:'',scheduledEndTime:'',weekdays:[6],targetDate:'',points:30,isActive:true}],
    dailyLogs:{},rewards:[
     {id:uid(),title:'ゲーム30分延長券',costPoints:100,icon:'🎮',isActive:true,createdAt:Date.now()},
     {id:uid(),title:'アイス券',costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
@@ -50,6 +50,16 @@
   const db=load(),child=db.family.children[childUid];if(!child)throw new Error('子どもが見つかりません');
   if(byUser.role==='member'&&!U.canChildEdit(dateStr))throw new Error('ERR-002: 子どもは当日と前日のみ操作できます');
   const q=child.quests.find(x=>x.id===questId);if(!q)throw new Error('クエストが見つかりません');
+  // 共通クエスト（先着モード）: 他の子が同日クリア済みならクリア不可
+  const alreadyMine=(child.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(questId);
+  if(!alreadyMine&&q.commonId&&q.commonMode==='first'){
+    for(const other of Object.values(db.family.children)){
+      if(other.uid===childUid)continue;
+      const oq=other.quests.find(x=>x.commonId===q.commonId);if(!oq)continue;
+      if((other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))
+        throw new Error('この共通クエストは '+other.displayName+' が先にクリア済みです');
+    }
+  }
   const log=child.dailyLogs[dateStr]||(child.dailyLogs[dateStr]={targetDate:dateStr,completedQuestIds:[],awardedPointsMap:{},awardedExpMap:{},bonusRateMap:{},comboCount:0,updatedAt:Date.now()});
   const prog=monsterProgress(db,child,dateStr);const set=db.family.battleSettings;let result={};
   const idx=log.completedQuestIds.indexOf(questId);
@@ -72,5 +82,7 @@
   }
   log.updatedAt=Date.now();save(db);return result;
  }
- window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest};
+ function commonClearedBy(db,dateStr,quest,selfUid){if(!quest.commonId||quest.commonMode!=='first')return null;
+   for(const other of Object.values(db.family.children)){if(other.uid===selfUid)continue;const oq=other.quests.find(x=>x.commonId===quest.commonId);if(oq&&(other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))return other.displayName}return null}
+ window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy};
 })();

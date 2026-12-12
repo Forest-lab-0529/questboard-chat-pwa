@@ -16,11 +16,12 @@
  // SCR-003: 重なる予定をグループ化し最大3件まで横等分、4件目以降は未定エリアへ
  function layoutSchedule(items){const timed=items.filter(i=>i.scheduledTime),untimed=items.filter(i=>!i.scheduledTime);const placed=[];const groups=[];
    const sorted=[...timed].sort((a,b)=>a.scheduledTime.localeCompare(b.scheduledTime));
-   for(const it of sorted){const s=it.scheduledTime,e=addMinutes(s,30);let grp=groups.find(gr=>overlaps({start:gr.start,end:gr.end},{start:s,end:e}));if(!grp){grp={start:s,end:e,items:[]};groups.push(grp)}grp.start=grp.start<s?grp.start:s;grp.end=grp.end>e?grp.end:e;grp.items.push(it)}
+   for(const it of sorted){const s=it.scheduledTime,e=(it.scheduledEndTime&&it.scheduledEndTime>s)?it.scheduledEndTime:addMinutes(s,30);let grp=groups.find(gr=>overlaps({start:gr.start,end:gr.end},{start:s,end:e}));if(!grp){grp={start:s,end:e,items:[]};groups.push(grp)}grp.start=grp.start<s?grp.start:s;grp.end=grp.end>e?grp.end:e;grp.items.push(it)}
    for(const gr of groups){gr.items.forEach((it,i)=>{if(i<3)placed.push({...it,col:i,cols:Math.min(3,gr.items.length)});else untimed.push(it)})}
    return{placed,untimed}}
  function addMinutes(hm,m){const[a,b]=hm.split(':').map(Number);const d=new Date(2000,0,1,a,b+m);return pad(d.getHours())+':'+pad(d.getMinutes())}
  function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
- const api={fmtDate,today,addDays,periodKey,periodRange,monsterIndexForPeriod,levelOf,rollBonusRate,bonusPoints,boostedExp,canChildEdit,layoutSchedule,esc,pad};
+ function toMinutes(hm){const[a,b]=hm.split(':').map(Number);return a*60+b}
+ const api={fmtDate,today,addDays,periodKey,periodRange,monsterIndexForPeriod,levelOf,rollBonusRate,bonusPoints,boostedExp,canChildEdit,layoutSchedule,esc,pad,toMinutes,addMinutes};
  g.QB_U=api; if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

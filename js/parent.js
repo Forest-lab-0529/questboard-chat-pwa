@@ -3,10 +3,10 @@ if(u){const sel=document.getElementById('childsel');
  function child(db){return db.family.children[sel.value]}
  function render(){const db=QB.load();
   if(!sel.options.length){for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent=c.displayName;sel.appendChild(o)}sel.value=QB.childIdFor(u)}
-  const ch=child(db);
+  const ch=child(db);document.getElementById('childpoints').textContent=`${ch.displayName} の現在ポイント: ${ch.currentPoints} pt（累計EXP ${ch.totalExp}）`;
   document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints;document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
   const ql=document.getElementById('qlist');ql.replaceChildren();
-  ch.quests.forEach(q=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${QB_U.esc(q.title)} (${q.points}pt/${q.questType}${q.scheduledTime?' '+q.scheduledTime:''}) ${q.isActive?'':'【無効】'}</span>`;
+  ch.quests.forEach(q=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${QB_U.esc(q.title)} (${q.points}pt/${q.questType}${q.scheduledTime?' '+q.scheduledTime+'〜'+(q.scheduledEndTime||''):''})${q.commonId?(q.commonMode==='first'?'【共通・先着】':'【共通・全員】'):''} ${q.isActive?'':'【無効】'}</span>`;
    const b1=document.createElement('button');b1.className='btn sub';b1.textContent=q.isActive?'無効化':'有効化';b1.onclick=()=>{const d2=QB.load();d2.family.children[sel.value].quests.find(x=>x.id===q.id).isActive=!q.isActive;QB.save(d2);render()};
    const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('物理削除しますか？')){const d2=QB.load();const c2=d2.family.children[sel.value];c2.quests=c2.quests.filter(x=>x.id!==q.id);QB.save(d2);render()}};
    d.append(b1,b2);ql.appendChild(d)});
@@ -31,8 +31,19 @@ if(u){const sel=document.getElementById('childsel');
   h.approvalStatus=ok?'approved':'rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
   if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
  sel.onchange=()=>{QB.setTargetChild(sel.value);render()};
- document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=parseInt(document.getElementById('qpoints').value);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002');return}
-  const db=QB.load();child(db).quests.push({id:QB.uid(),title:t,questType:document.getElementById('qtype').value,scheduledTime:document.getElementById('qtime').value,weekdays:document.getElementById('qweek').value.split(',').map(s=>parseInt(s)).filter(n=>n>=0&&n<=6),targetDate:document.getElementById('qdate').value,points:p,isActive:true});QB.save(db);render()};
+ document.getElementById('qtarget').onchange=e=>{document.getElementById('qmodewrap').style.display=e.target.value==='all'?'block':'none'};
+ document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=parseInt(document.getElementById('qpoints').value);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、ポイント1〜500');return}
+  const start=document.getElementById('qtime').value,end=document.getElementById('qendtime').value;
+  if(start&&end&&end<=start){alert('ERR-002: 終了時刻は開始時刻より後にしてください');return}
+  const weekdays=[...document.querySelectorAll('#qweek input:checked')].map(x=>parseInt(x.value));
+  if(document.getElementById('qtype').value==='weekly'&&!weekdays.length){alert('ERR-002: 曜日を1つ以上チェックしてください');return}
+  const base={title:t,questType:document.getElementById('qtype').value,scheduledTime:start,scheduledEndTime:end,weekdays,targetDate:document.getElementById('qdate').value,points:p,isActive:true};
+  const db=QB.load();
+  if(document.getElementById('qtarget').value==='all'){const commonId=QB.uid(),mode=document.getElementById('qmode').value;
+    for(const ch of Object.values(db.family.children))ch.quests.push({id:QB.uid(),...base,commonId,commonMode:mode});
+    QB_toast('子ども全員に共通クエストを追加しました（'+(mode==='first'?'先着':'全員')+'モード）');
+  }else child(db).quests.push({id:QB.uid(),...base,commonId:null,commonMode:null});
+  QB.save(db);render()};
  document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,parseInt(document.getElementById('bonus').value)||0));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
  document.getElementById('madd').onclick=()=>{const db=QB.load();db.family.monsters.push({id:QB.uid(),name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',description:'',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99,isActive:true});QB.save(db);render()};
  document.getElementById('radd').onclick=()=>{const db=QB.load();child(db).rewards.push({id:QB.uid(),title:document.getElementById('rtitle').value.trim().slice(0,30),costPoints:parseInt(document.getElementById('rcost').value)||100,icon:document.getElementById('ricon').value||'🎁',isActive:true,createdAt:Date.now()});QB.save(db);render()};

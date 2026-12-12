@@ -27,3 +27,16 @@ nav.bottom a.center .orb{display:block;width:60px;height:60px;margin:0 auto;bord
 .dmg{position:absolute;font-weight:900;color:#FDE047;text-shadow:1px 1px 2px #000;animation:floatUp 1s forwards}@keyframes floatUp{to{transform:translateY(-46px);opacity:0}}
 .msg{display:flex;gap:6px;margin:8px 0}.msg.me{flex-direction:row-reverse}.msg .bubble{background:#fff;border:2px solid var(--bronze);border-radius:12px;padding:8px 10px;max-width:75%}.msg.me .bubble{background:#FEF3C7}
 .banner{background:#FEF9C3;border:2px solid #EAB308;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
+
+.timeline{position:relative;height:952px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--bronze) 55px,var(--bronze) 56px);margin-left:52px}
+.timeline .hourlabel{position:absolute;left:-52px;width:46px;font-size:12px;color:var(--muted)}
+.timeline .qcard{position:absolute;overflow:hidden}
+.qcard .clearrow{display:flex;justify-content:flex-end}
+.qcard .clearrow button{width:auto;padding:6px 14px}
+nav.bottom a{position:relative}
+.navbadge{position:absolute;top:-4px;right:calc(50% - 22px);background:var(--danger);color:#fff;font-weight:900;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:13px}
+.weekchecks{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.weekchecks label{display:flex;align-items:center;gap:3px;background:#fff;border:2px solid var(--bronze);border-radius:99px;padding:5px 10px}
+.weekchecks input{width:auto;margin:0}
+.field-err{color:var(--danger);font-size:12px;min-height:16px;margin:-6px 0 8px}
+.childpoints{font-size:15px;font-weight:800;margin:2px 0 10px}
