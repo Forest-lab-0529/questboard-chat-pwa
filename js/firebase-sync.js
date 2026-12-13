@@ -22,8 +22,20 @@
  }
  const mergeLocalUsers=remoteDb=>{
    try{const local=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
-     for(const k of ['users','allowed']){remoteDb[k]=remoteDb[k]||{};
-       for(const[ek,ev]of Object.entries(local[k]||{}))if(!remoteDb[k][ek])remoteDb[k][ek]=ev;}
+     // 招待削除の記録（墓標）を両側から統合し、削除済み招待が古い端末から復活しないようにする
+     const tomb={...(local.allowedDeleted||{})};
+     for(const[em,at]of Object.entries(remoteDb.allowedDeleted||{}))tomb[em]=Math.max(tomb[em]||0,at||0);
+     remoteDb.allowedDeleted=tomb;
+     remoteDb.allowed=remoteDb.allowed||{};remoteDb.users=remoteDb.users||{};
+     for(const[em,at]of Object.entries(tomb))
+       if(remoteDb.allowed[em]&&!(remoteDb.allowed[em].createdAt>at))delete remoteDb.allowed[em];
+     // ローカルにだけある招待は、明示的に追加されたもの（createdAt付き）だけ補う。
+     // 初期シードのデモ招待（@demo.local、createdAtなし）は補わない＝消したら消えたまま
+     for(const[em,ev]of Object.entries(local.allowed||{}))
+       if(!remoteDb.allowed[em]&&ev&&ev.createdAt&&ev.createdAt>(tomb[em]||0))remoteDb.allowed[em]=ev;
+     // ユーザーは招待が生きているメール分だけ補う（削除済み招待のユーザーを復活させない）
+     for(const[uid,ev]of Object.entries(local.users||{}))
+       if(!remoteDb.users[uid]&&ev&&remoteDb.allowed[ev.email])remoteDb.users[uid]=ev;
    }catch(e){}
    return remoteDb;
  };

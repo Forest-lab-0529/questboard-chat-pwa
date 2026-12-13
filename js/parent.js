@@ -50,7 +50,7 @@ if(u){let editingMonster=null,editingReward=null;
    d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;
    if(em!==u.email){const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
      bd.onclick=()=>{if(!confirm(em+' の招待を取り消しますか？このメールではログインできなくなります'))return;
-       const d2=QB.load();delete d2.allowed[em];QB.save(d2);render()};
+       const d2=QB.load();delete d2.allowed[em];d2.allowedDeleted=d2.allowedDeleted||{};d2.allowedDeleted[em]=Date.now();QB.save(d2);render()};
      d.appendChild(bd)}
    il.appendChild(d)});
  }
@@ -87,7 +87,7 @@ if(u){let editingMonster=null,editingReward=null;
   else{ch.rewards.push({id:QB.uid(),isActive:true,createdAt:Date.now(),...vals});QB_toast(`${ch.displayName} のショップに「${title}」を追加しました`)}
   QB.save(db);document.getElementById('rtitle').value='';render()};
  document.getElementById('adjbtn').onclick=()=>{const v=toPt(parseFloat(document.getElementById('adj').value)||0);if(!v||v<-1000||v>1000){alert('ERR-002: 増減金額を円で入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
- document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};QB.save(db);render()};
+ document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}db.allowed[em]={role:document.getElementById('irole').value,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now()};if(db.allowedDeleted)delete db.allowedDeleted[em];QB.save(db);render()};
  function cancelHelp(cid,hid){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;
   const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='approved')return;
   const pts=h.approvedPoints||0;h.approvalStatus='rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
