@@ -71,7 +71,9 @@
     const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
     if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
     const remote=JSON.stringify(mergeLocalUsers(d.db));
-    if(!sameDb(localStorage.getItem('qb_db_v1'),JSON.parse(remote))){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
+    if(!sameDb(localStorage.getItem('qb_db_v1'),JSON.parse(remote))){
+      try{if(window.QB_notifyCheck)QB_notifyCheck(JSON.parse(localStorage.getItem('qb_db_v1')||'null'),JSON.parse(remote))}catch(e){}
+      localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
   const origSave=window.QB.save;
