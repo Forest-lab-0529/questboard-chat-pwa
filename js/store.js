@@ -76,7 +76,12 @@
      if(allow&&allow.childUid&&db.family.children[allow.childUid])return allow.childUid;
      return Object.keys(db.family.children)[0];
    }
-   return localStorage.getItem('qb_target_child')||Object.keys(db.family.children)[0]}
+   const target=localStorage.getItem('qb_target_child');
+   if(target&&db.family.children[target])return target;
+   // 代行対象が削除済み等の古いIDなら、実在する最初の子どもに寄せて保存し直す
+   const first=Object.keys(db.family.children)[0];
+   if(first)localStorage.setItem('qb_target_child',first);
+   return first}
  function setTargetChild(id){localStorage.setItem('qb_target_child',id)}
  function ledger(child,type,desc,dP,dE){child.pointLedgers.unshift({id:uid(),ledgerType:type,description:desc,deltaPoints:dP,deltaExp:dE,createdAt:Date.now()});child.pointLedgers=child.pointLedgers.slice(0,100)}
  // --- モンスター進捗（期間が変われば自動生成・全兄妹共通モンスター） ---
