@@ -56,7 +56,14 @@
  function logout(){localStorage.removeItem(SES)}
  function me(){const s=session();if(!s)return null;return load().users[s.uid]||null}
  function guard(needAdmin){const u=me();if(!u){location.href='index.html';return null}if(needAdmin&&u.role!=='admin'){alert('ERR-003: アクセス権限がありません');location.href='quest.html';return null}return u}
- function childIdFor(user){if(user.role==='member')return user.uid;return localStorage.getItem('qb_target_child')||Object.keys(load().family.children)[0]}
+ function childIdFor(user){const db=load();
+   if(user.role==='member'){
+     if(db.family.children[user.uid])return user.uid;
+     const allow=db.allowed[user.email];
+     if(allow&&allow.childUid&&db.family.children[allow.childUid])return allow.childUid;
+     return Object.keys(db.family.children)[0];
+   }
+   return localStorage.getItem('qb_target_child')||Object.keys(db.family.children)[0]}
  function setTargetChild(id){localStorage.setItem('qb_target_child',id)}
  function ledger(child,type,desc,dP,dE){child.pointLedgers.unshift({id:uid(),ledgerType:type,description:desc,deltaPoints:dP,deltaExp:dE,createdAt:Date.now()});child.pointLedgers=child.pointLedgers.slice(0,100)}
  // --- モンスター進捗（期間が変われば自動生成・全兄妹共通モンスター） ---
