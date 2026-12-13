@@ -1,0 +1,61 @@
+/* Firebase連携: Auth（メール/パスワード）で門番をし、家族データ全体を
+   Firestore の questboard_family/main ドキュメント1件で同期する。
+   画面側は従来どおり localStorage のDBを読み書きし、この層が裏で同期する。
+   Authプロバイダが未有効化の場合はデモ動作にフォールバックする。 */
+(function(){
+ const clientId='c-'+Math.random().toString(36).slice(2,10);
+ let fb=null,writeTimer=null,lastSynced='';
+ async function init(){
+  if(window.QB_DEMO_MODE||!window.QB_FIREBASE_CONFIG||window.QB_FIREBASE_CONFIG.apiKey==='YOUR_API_KEY')return null;
+  if(fb)return fb;
+  const appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const fsMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app=appMod.initializeApp(window.QB_FIREBASE_CONFIG);
+  fb={auth:authMod.getAuth(app),db:fsMod.getFirestore(app),authMod,fsMod};
+  return fb;
+ }
+ window.QB_firebaseLogin=async function(email,password){
+  const f=await init();if(!f)return{mode:'demo'};
+  try{await f.authMod.signInWithEmailAndPassword(f.auth,email,password)}
+  catch(e){
+   if(e.code==='auth/user-not-found'||e.code==='auth/invalid-credential'){
+     try{await f.authMod.createUserWithEmailAndPassword(f.auth,email,password)}
+     catch(e2){if(e2.code==='auth/email-already-in-use')throw new Error('パスワードが違います');throw e2}
+   }else throw e;
+  }
+  await startSync(f);
+  return{mode:'firebase'};
+ };
+ async function startSync(f){
+  const ref=f.fsMod.doc(f.db,'questboard_family','main');
+  const snap=await f.fsMod.getDoc(ref);
+  const local=localStorage.getItem('qb_db_v1');
+  if(snap.exists()&&snap.data().db){
+    const remote=JSON.stringify(snap.data().db);
+    if(remote!==local){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
+      if(!location.pathname.endsWith('index.html'))location.reload();}
+  }else if(local){
+    await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
+    lastSynced=local;
+  }
+  f.fsMod.onSnapshot(ref,s=>{
+    if(!s.exists())return;const d=s.data();
+    if(d.updatedBy===clientId)return;
+    const remote=JSON.stringify(d.db);
+    if(remote!==localStorage.getItem('qb_db_v1')){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
+  });
+  // QB.save をラップしてFirestoreへ遅延書き込み
+  const origSave=window.QB.save;
+  window.QB.save=function(db){origSave(db);
+    clearTimeout(writeTimer);
+    writeTimer=setTimeout(()=>{const cur=localStorage.getItem('qb_db_v1');
+      if(cur&&cur!==lastSynced){lastSynced=cur;
+        f.fsMod.setDoc(ref,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{})}},800)};
+ }
+ // ログイン済みセッションがあればページ表示時に同期を開始
+ if(window.QB&&window.QB.me()){
+   init().then(f=>{if(f&&f.auth.currentUser)startSync(f);
+     else if(f)f.authMod.onAuthStateChanged(f.auth,u=>{if(u)startSync(f)})}).catch(()=>{});
+ }
+})();

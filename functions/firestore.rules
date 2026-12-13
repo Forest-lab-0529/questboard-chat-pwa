@@ -1,57 +1,37 @@
 rules_version = '2';
+// ============================================================
+// nishiki-recycle 共用プロジェクト用 統合ルール
+// 対象: 資源回収アプリ / オンライン将棋 / QuestBoard
+// 貼る場所: Firebaseコンソール → Firestore Database → ルール
+// 前提: Authentication で「メール/パスワード」と「匿名」を有効化すること
+// ============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn(){ return request.auth != null; }
-    function me(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function isAdmin(){ return signedIn() && me().role == 'admin'; }
-    function sameFamily(fid){ return signedIn() && me().familyId == fid; }
 
-    match /allowed_emails/{email} {
-      allow get: if true; // ログイン前の招待判定（get 1回のみ。listは禁止）
-      allow list: if false;
-      allow create, update, delete: if isAdmin();
+    // ---- QuestBoard 家族データ（招待制）----
+    // 家族データ全体を1ドキュメントで同期する。読み書きできるのは
+    // ログイン済みで、かつ家族データ内の招待リスト(allowed)に
+    // 自分のメールアドレスが載っている人だけ。
+    match /questboard_family/{doc} {
+      allow read: if request.auth != null
+        && request.auth.token.email in resource.data.db.allowed;
+      // 初回作成（ドキュメントがまだ無いとき）だけログイン済みなら可
+      allow create: if request.auth != null;
+      allow update: if request.auth != null
+        && request.auth.token.email in resource.data.db.allowed;
+      allow delete: if false;
     }
-    match /users/{uid} {
-      allow read: if signedIn();
-      allow create: if request.auth.uid == uid
-        && request.resource.data.role == get(/databases/$(database)/documents/allowed_emails/$(request.resource.data.email)).data.role;
-      // role / familyId の自己書き換え（権限昇格）を禁止
-      allow update: if request.auth.uid == uid
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.familyId == resource.data.familyId;
-      match /fcmTokens/{token} { allow read, write: if request.auth.uid == uid || isAdmin(); }
-    }
-    match /families/{fid} {
-      allow read: if sameFamily(fid);
-      allow write: if isAdmin() && sameFamily(fid);
-      match /battleSettings/{doc} { allow read: if sameFamily(fid); allow write: if isAdmin() && sameFamily(fid); }
-      match /monsters/{mid} { allow read: if sameFamily(fid); allow write: if isAdmin() && sameFamily(fid); }
-      match /children/{childUid} {
-        allow read: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-        allow update: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-        match /monsterProgress/{pk} { allow read, write: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid); }
-        match /quests/{qid} { allow read: if sameFamily(fid); allow write: if isAdmin() && sameFamily(fid); }
-        match /dailyLogs/{date} { allow read, write: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid); }
-        match /rewards/{rid} { allow read: if sameFamily(fid); allow write: if isAdmin() && sameFamily(fid); }
-        match /rewardOrders/{oid} {
-          allow read: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-          allow create: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-          allow update: if isAdmin() && sameFamily(fid); // 交換済み・差し戻しは親のみ
-        }
-        match /helpRequests/{hid} {
-          allow read: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-          allow create: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid);
-          allow update: if isAdmin() && sameFamily(fid);
-        }
-        match /pointLedgers/{lid} { allow read: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid); allow create: if sameFamily(fid) && (isAdmin() || request.auth.uid == childUid); }
-      }
-    }
-    match /rooms/{roomId} {
-      allow read, update: if signedIn() && request.auth.uid in resource.data.memberIds;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.memberIds;
-      match /messages/{mid} {
-        allow read, create: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.memberIds;
-      }
-    }
+
+    // ---- 資源回収アプリ（既存・認証なし設計のため現状維持）----
+    match /nishiki_flags/{doc} { allow read, write: if true; }
+    match /nishiki_meta/{doc}  { allow read, write: if true; }
+
+    // ---- オンライン将棋（既存・現状維持）----
+    match /shogi_boards/{doc} { allow read, write: if true; }
+    match /shogi_kifu/{doc}   { allow read, write: if true; }
+    match /shogi_users/{doc}  { allow read, write: if true; }
+
+    // ---- その他は全て拒否 ----
+    match /{document=**} { allow read, write: if false; }
   }
 }

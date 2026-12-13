@@ -1,4 +1,10 @@
-// ★本番用: 自分のFirebaseプロジェクトの値を入れる。DEMO_MODE=true の間は端末内データで全画面が動作する。
-// たけし既存プロジェクト nishiki-recycle を使う場合は projectId 等を合わせること（新規プロジェクト推奨）。
-window.QB_FIREBASE_CONFIG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT",storageBucket:"YOUR_PROJECT.firebasestorage.app",messagingSenderId:"000000000000",appId:"1:000000000000:web:xxxxxxxxxxxxxxxxxxxxxx"};
-window.QB_DEMO_MODE=true;
+// Firebase設定（既存プロジェクト nishiki-recycle を共用。Web用apiKeyは公開前提の識別子で、防御はFirestoreルール側で行う）
+window.QB_FIREBASE_CONFIG={
+ apiKey:"AIzaSyBEzr_WZU7TUXzFGOaX8Zrd7SdiTHVRoL8",
+ authDomain:"nishiki-recycle.firebaseapp.com",
+ projectId:"nishiki-recycle",
+ storageBucket:"nishiki-recycle.firebasestorage.app",
+ messagingSenderId:"451978918576",
+ appId:"1:451978918576:web:741839146de16294949975"
+};
+window.QB_DEMO_MODE=false;
