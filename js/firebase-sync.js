@@ -5,6 +5,11 @@
 (function(){
  const clientId='c-'+Math.random().toString(36).slice(2,10);
  let fb=null,writeTimer=null,lastSynced='';
+ const stable=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);
+   if(Array.isArray(o))return '['+o.map(stable).join(',')+']';
+   return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}'};
+ const sameDb=(a,b)=>{try{return stable(JSON.parse(a))===stable(typeof b==='string'?JSON.parse(b):b)}catch(e){return false}};
+
  async function init(){
   if(window.QB_DEMO_MODE||!window.QB_FIREBASE_CONFIG||window.QB_FIREBASE_CONFIG.apiKey==='YOUR_API_KEY')return null;
   if(fb)return fb;
@@ -33,7 +38,7 @@
   const local=localStorage.getItem('qb_db_v1');
   if(snap&&snap.exists()&&snap.data().db){
     const remote=JSON.stringify(snap.data().db);
-    if(remote!==local){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
+    if(!sameDb(local,snap.data().db)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
       if(!location.pathname.endsWith('index.html'))location.reload();}
   }else if(local){
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
@@ -43,14 +48,14 @@
     if(!s.exists())return;const d=s.data();
     if(d.updatedBy===clientId)return;
     const remote=JSON.stringify(d.db);
-    if(remote!==localStorage.getItem('qb_db_v1')){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
+    if(!sameDb(localStorage.getItem('qb_db_v1'),d.db)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
   const origSave=window.QB.save;
   window.QB.save=function(db){origSave(db);
     clearTimeout(writeTimer);
     writeTimer=setTimeout(()=>{const cur=localStorage.getItem('qb_db_v1');
-      if(cur&&cur!==lastSynced){lastSynced=cur;
+      if(cur&&!sameDb(cur,lastSynced||'{}')){lastSynced=cur;
         f.fsMod.setDoc(ref,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{})}},800)};
  }
  // ログイン済みセッションがあればページ表示時に同期を開始
