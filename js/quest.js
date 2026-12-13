@@ -8,7 +8,13 @@ if(u){const U=QB_U;let dateStr=U.today();
  document.getElementById('next').onclick=()=>{dateStr=U.addDays(dateStr,1);dateEl.value=dateStr;render()};
  dateEl.onchange=()=>{dateStr=dateEl.value;render()};
  function questsFor(db,child){const dow=new Date(dateStr+'T00:00:00').getDay();return child.quests.filter(q=>q.isActive&&(q.questType==='daily'||(q.questType==='weekly'&&(q.weekdays||[]).includes(dow))||(q.questType==='adhoc'&&q.targetDate===dateStr)))}
- function render(){const db=QB.load();const cid=QB.childIdFor(u);const child=db.family.children[cid];if(!child)return;
+ function render(){const db=QB.load();const cid=QB.childIdFor(u);const child=db.family.children[cid];
+  if(!child){const bar=document.getElementById('childbar');
+    bar.innerHTML='<p class="muted">まだ子どものアカウントがありません。'+(u.role==='admin'?'親管理の「招待メール管理」で、ロール「子ども(member)」＋子どもの名前を入れて招待してください。':'親に招待してもらってください。')+'</p>';
+    document.getElementById('battle').innerHTML='';
+    document.getElementById('untimed').innerHTML='';
+    document.getElementById('timeline').innerHTML='';
+    return}
   // 親は子ども切替
   const bar=document.getElementById('childbar');bar.replaceChildren();
   if(u.role==='admin'){const n=document.createElement('p');n.className='muted';n.textContent=child.displayName+' のボードを代行中（対象はタイトルバーで切替）';bar.appendChild(n)}
