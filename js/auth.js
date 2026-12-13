@@ -17,3 +17,11 @@ document.getElementById('login').onclick=async()=>{
  location.href=u.displayName?'quest.html':'setup.html';
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.getElementById('glogin').onclick=async()=>{
+ const err=document.getElementById('err');err.textContent='';
+ try{
+   const email=await QB_googleLogin();
+   const u=QB.login(email,'');
+   location.href=u.displayName?'quest.html':'setup.html';
+ }catch(ex){err.textContent='Googleログイン失敗: '+(ex.message||ex.code)}
+};

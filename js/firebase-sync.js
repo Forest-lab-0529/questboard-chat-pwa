@@ -32,6 +32,13 @@
   await startSync(f);
   return{mode:'firebase'};
  };
+ window.QB_googleLogin=async function(){
+  const f=await init();if(!f)throw new Error('Firebase未接続です');
+  const provider=new f.authMod.GoogleAuthProvider();
+  const cred=await f.authMod.signInWithPopup(f.auth,provider);
+  await startSync(f);
+  return cred.user.email;
+ };
  async function startSync(f){
   const ref=f.fsMod.doc(f.db,'questboard_family','main');
   let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
