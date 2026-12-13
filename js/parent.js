@@ -168,7 +168,13 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
  document.getElementById('roomadd').onclick=()=>{const n=document.getElementById('roomname').value.trim();if(!n||n.length>30){alert('ERR-002: ルーム名は1〜30文字');return}
   const db=QB.load();db.rooms.push({id:QB.uid(),name:n,memberIds:Object.keys(db.users),lastMessageText:'',lastMessageAt:0,readStatus:{},createdBy:u.uid,messages:[]});QB.save(db);QB_toast('ルームを作成しました');render()};
  document.getElementById('ratesave').onclick=()=>{const v=parseFloat(document.getElementById('rate').value);if(!(v>0)){alert('ERR-002: 単価は正の数で入力してください');return}const db=QB.load();db.family.pointPerYen=v;QB.save(db);QB_toast('ポイント単価を保存しました');render()};
- document.getElementById('resetbtn').onclick=()=>{if(!confirm('ポイント・履歴・チャット等を初期化します。よろしいですか？'))return;
+ document.getElementById('resetbtn').onclick=()=>{
+  const msgs=['ポイント・履歴・チャット等を初期化します。よろしいですか？（1/5）',
+   '本当に初期化しますか？元に戻せません。（2/5）',
+   '子どもたちのポイントと経験値が全部消えます。（3/5）',
+   'クエストやご褒美は残りますが、履歴は消えます。（4/5）',
+   '最後の確認です。データを初期化しますか？（5/5）'];
+  for(const m of msgs)if(!confirm(m))return;
      const db=QB.load();QB.resetData(db);QB.save(db);QB_toast('データを初期化しました');render()};
  let adhocTimeEdited=false;
  const setAdhocDefaults=()=>{if(document.getElementById('qtype').value!=='adhoc')return;
