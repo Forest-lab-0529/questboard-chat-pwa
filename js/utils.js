@@ -8,10 +8,10 @@
  function monsterIndexForPeriod(pk,count){let h=0;for(const c of pk)h=(h*31+c.charCodeAt(0))>>>0;return count?h%count:0}
  const JOBS={
   adventurer:{label:'冒険者',icon:'⚔️',titles:['見習い冒険者','半人前の冒険者','駆け出し冒険者','一人前の冒険者','期待の冒険者']},
-  ninja:{label:'忍者',icon:'🥷',titles:['忍びの卵','下忍','中忍','上忍','伝説の忍者']},
-  mage:{label:'魔法使い',icon:'🪄',titles:['魔法の卵','見習い魔法使い','一人前の魔法使い','大魔法使い','賢者']},
-  doctor:{label:'ドクター',icon:'🩺',titles:['ドクターの卵','研修医','一人前のドクター','名医','神の手']},
-  foodie:{label:'食いしん坊',icon:'🍙',titles:['ちょい食べ','食いしん坊','大食漢','グルメ王','伝説の胃袋']}
+  ninja:{label:'忍者',icon:'🥷',titles:['隠れんぼ上手','手裏剣上手','忍びの卵','忍法使い','忍者']},
+  mage:{label:'魔法使い',icon:'🪄',titles:['見習い','呪文を暗記','火起こし名人','半人前','魔法使い']},
+  doctor:{label:'ドクター',icon:'🩺',titles:['絆創膏使い','包帯巻き上手','ドクターの卵','研修医','ドクター']},
+  foodie:{label:'食いしん坊',icon:'🍙',titles:['ちょい食べ','食いしん坊','大食らい','なんでも吸込む','カービィ']}
  };
  function levelOf(totalExp,job){const lv=Math.floor(totalExp/200)+1;const cur=totalExp%200;
    const titles=(JOBS[job]||JOBS.adventurer).titles;
