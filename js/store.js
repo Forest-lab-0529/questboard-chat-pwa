@@ -70,7 +70,9 @@
    }
    localStorage.setItem(SES,JSON.stringify({uid:user.uid}));return user}
  function logout(){localStorage.removeItem(SES)}
- function me(){const s=session();if(!s)return null;return load().users[s.uid]||null}
+ function me(){const s=session();if(!s)return null;const db=load();const u=db.users[s.uid]||null;
+   if(u){const allow=db.allowed[u.email];if(allow)u.role=allow.role}
+   return u}
  function guard(needAdmin){const u=me();if(!u){location.href='index.html';return null}
    const allow=load().allowed[u.email];if(allow)u.role=allow.role;
    if(needAdmin&&u.role!=='admin'){alert('ERR-003: アクセス権限がありません');location.href='quest.html';return null}return u}

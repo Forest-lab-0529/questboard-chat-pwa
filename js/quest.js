@@ -37,11 +37,26 @@ if(u){const U=QB_U;let dateStr=U.today();
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.reviewedAt?new Date(h.reviewedAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
   const{placed,untimed}=U.layoutSchedule(items);
-  const qcard=(it)=>{const d=document.createElement('div');d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
+  const qcard=(it)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
    t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
    if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked||!!it.takenBy;btn.onclick=()=>doToggle(it);row.appendChild(btn);d.appendChild(row)}return d};
+  // 現在時刻に発生中のクエスト
+  const nowBox=document.getElementById('nowquest');nowBox.replaceChildren();
+  if(dateStr===U.today()){
+    const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
+    const active=items.filter(it=>!it.done&&it.scheduledTime&&U.toMinutes(it.scheduledTime)<=nowMin
+      &&nowMin<(it.scheduledEndTime?U.toMinutes(it.scheduledEndTime):U.toMinutes(it.scheduledTime)+30));
+    for(const it of active){
+      const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin:8px 0;background:#DC2626;font-size:18px;padding:14px';
+      b.textContent='🔥 クエスト発生中！「'+it.title+'」（'+it.scheduledTime+'〜'+(it.scheduledEndTime||'')+'）';
+      b.onclick=()=>{const el=document.getElementById('qcard-'+it.id);
+        if(el){el.scrollIntoView({behavior:'smooth',block:'center'});
+          el.style.outline='4px solid #DC2626';setTimeout(()=>el.style.outline='',2000)}};
+      nowBox.appendChild(b);
+    }
+  }
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
   const maxCols=Math.max(1,...placed.map(p=>p.cols));const cardW=Math.round(tl.parentElement.clientWidth*0.45);tl.dataset.cardW=cardW;tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*(cardW+4))+'px';

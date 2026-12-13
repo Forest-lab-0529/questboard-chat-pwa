@@ -4,9 +4,9 @@
 <body data-page="parent.html"><header class="top"><h1>⚔️ QuestBoard</h1><span class="sub">親管理</span><span class="spacer"></span><span id="targetsel"></span><span class="loginuser" id="loginuser"></span></header><main>
 <div id="alertbar"></div><div class="childpoints" id="childpoints"></div>
 <div class="card"><h2>⚔️ クエスト管理</h2><label>クエスト名（1〜40文字）</label><input id="qtitle" maxlength="40">
-<div class="row"><div><label>種別</label><select id="qtype"><option value="daily">毎日</option><option value="weekly">曜日指定</option><option value="adhoc">特定日</option></select></div>
+<div class="row"><div><label>種別</label><select id="qtype"><option value="adhoc" selected>突発</option><option value="daily">毎日</option><option value="weekly">曜日指定</option></select></div>
 <div><label>開始時刻</label><input id="qtime" type="time"></div><div><label>終了時刻</label><input id="qendtime" type="time"></div><div><label>報酬（円）</label><input id="qpoints" type="number" value="1.5" min="0.1" step="0.1"></div></div>
-<label>曜日（曜日指定のときにチェック）</label><div class="weekchecks" id="qweek"><label><input type="checkbox" value="0">日</label><label><input type="checkbox" value="1">月</label><label><input type="checkbox" value="2">火</label><label><input type="checkbox" value="3">水</label><label><input type="checkbox" value="4">木</label><label><input type="checkbox" value="5">金</label><label><input type="checkbox" value="6">土</label></div><label>対象日（adhoc時）</label><input id="qdate" type="date">
+<label>曜日（曜日指定のときにチェック）</label><div class="weekchecks" id="qweek"><label><input type="checkbox" value="0">日</label><label><input type="checkbox" value="1">月</label><label><input type="checkbox" value="2">火</label><label><input type="checkbox" value="3">水</label><label><input type="checkbox" value="4">木</label><label><input type="checkbox" value="5">金</label><label><input type="checkbox" value="6">土</label></div><label>対象日（突発時）</label><input id="qdate" type="date">
 <label>追加先</label><select id="qtarget"><option value="one">タイトルバーで選択中の子どもだけ</option><option value="all">子ども全員に一斉追加（共通クエスト）</option></select>
 <div id="qmodewrap" style="display:none"><label>共通クエストのモード</label><select id="qmode"><option value="first">先着モード（最初にクリアした1人だけ。ほかの子はクリアできない）</option><option value="each">全員モード（それぞれ全員がクリアできる）</option></select></div>
 <button class="btn" id="qadd">クエスト追加</button><div id="qlist"></div></div>
