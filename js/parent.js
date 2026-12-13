@@ -53,7 +53,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
   }
 
   const ml=document.getElementById('mlist');ml.replaceChildren();
-  [...db.family.monsters].sort((a,b)=>a.sortOrder-b.sortOrder).forEach(m=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${m.icon} ${QB_U.esc(m.name)} HP${m.maxHp} 順${m.sortOrder} ${m.isActive?'':'【無効】'}</span>`;
+  [...db.family.monsters].sort((a,b)=>a.sortOrder-b.sortOrder).forEach(m=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${m.icon&&m.icon.startsWith('assets/')?'<img src="'+m.icon+'" style="width:36px;height:36px;border-radius:8px;vertical-align:middle;object-fit:cover">':m.icon} ${QB_U.esc(m.name)} HP${m.maxHp} 順${m.sortOrder} ${m.isActive?'':'【無効】'}</span>`;
    const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingMonster=m.id;document.getElementById('mname').value=m.name;document.getElementById('micon').value=m.icon;document.getElementById('mhp').value=m.maxHp;document.getElementById('morder').value=m.sortOrder;document.getElementById('madd').textContent='編集を保存';document.getElementById('mcancel').style.display='';document.getElementById('mname').scrollIntoView({behavior:'smooth'})};
    const bt=document.createElement('button');bt.className='btn sub';bt.textContent=m.isActive?'無効化':'有効化';bt.onclick=()=>{const d2=QB.load();const mm=d2.family.monsters.find(x=>x.id===m.id);mm.isActive=!mm.isActive;QB.save(d2);render()};
    d.append(be,bt);ml.appendChild(d)});
