@@ -60,8 +60,9 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.textContent=it.done?'☑':'☐';btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
-     btn.style.cssText='font-size:30px;line-height:1;padding:2px 14px;background:'+(it.done?'#16A34A':'#fff')+';color:'+(it.done?'#fff':'#9CA3AF')+';border:2px solid '+(it.done?'#16A34A':'#D1D5DB');
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=66" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:44px;height:44px;display:block;border-radius:10px">';
+     btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
+     btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}
    btn.disabled=locked||!!it.takenBy;row.appendChild(btn);d.appendChild(row)}return d};
   // 現在時刻に発生中のクエスト
