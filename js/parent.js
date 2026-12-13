@@ -85,6 +85,9 @@ if(u){let editingMonster=null,editingReward=null;
   if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
  document.getElementById('qtarget').onchange=e=>{document.getElementById('qmodewrap').style.display=e.target.value==='all'?'block':'none'};
  document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=toPt(parseFloat(document.getElementById('qpoints').value)||0);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、報酬は円で入力してください');return}
+  // 突発で日時を手入力していない場合は、追加ボタンを押した時点の現在時刻に合わせ直す
+  // (親管理を開いたまま時間が経つと、開始時刻が古くなって発生中バナーが出なくなるため)
+  if(document.getElementById('qtype').value==='adhoc'&&!adhocTimeEdited)setAdhocDefaults();
   const start=document.getElementById('qtime').value,end=document.getElementById('qendtime').value;
   if(start&&end&&end<=start){alert('ERR-002: 終了時刻は開始時刻より後にしてください');return}
   const weekdays=[...document.querySelectorAll('#qweek input:checked')].map(x=>parseInt(x.value));
@@ -126,11 +129,14 @@ if(u){let editingMonster=null,editingReward=null;
  document.getElementById('ratesave').onclick=()=>{const v=parseFloat(document.getElementById('rate').value);if(!(v>0)){alert('ERR-002: 単価は正の数で入力してください');return}const db=QB.load();db.family.pointPerYen=v;QB.save(db);QB_toast('ポイント単価を保存しました');render()};
  document.getElementById('resetbtn').onclick=()=>{if(!confirm('ポイント・履歴・チャット等を初期化します。よろしいですか？'))return;
      const db=QB.load();QB.resetData(db);QB.save(db);QB_toast('データを初期化しました');render()};
+ let adhocTimeEdited=false;
  const setAdhocDefaults=()=>{if(document.getElementById('qtype').value!=='adhoc')return;
    const now=new Date(),pad=n=>String(n).padStart(2,'0');
    document.getElementById('qdate').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
    document.getElementById('qtime').value=pad(now.getHours())+':'+pad(now.getMinutes());
    const end=new Date(now.getTime()+30*60000);
-   document.getElementById('qendtime').value=pad(end.getHours())+':'+pad(end.getMinutes())};
+   document.getElementById('qendtime').value=pad(end.getHours())+':'+pad(end.getMinutes());
+   adhocTimeEdited=false};
+ ['qdate','qtime','qendtime'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{adhocTimeEdited=true}));
  document.getElementById('qtype').onchange=setAdhocDefaults;setAdhocDefaults();
  render()}

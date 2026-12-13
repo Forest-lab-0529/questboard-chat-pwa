@@ -56,6 +56,16 @@ if(u){const U=QB_U;let dateStr=U.today();
           el.style.outline='4px solid #DC2626';setTimeout(()=>el.style.outline='',2000)}};
       nowBox.appendChild(b);
     }
+    // 開いたまま開始/終了時刻を迎えたらバナーを出し直す(次の境目に1回だけ再描画)
+    clearTimeout(window._qbNowTimer);
+    const bounds=items.filter(it=>it.scheduledTime).flatMap(it=>{
+      const s=U.toMinutes(it.scheduledTime);
+      return [s,(it.scheduledEndTime&&U.toMinutes(it.scheduledEndTime)>s)?U.toMinutes(it.scheduledEndTime):s+30];
+    }).filter(m=>m>nowMin).sort((a,b)=>a-b);
+    if(bounds.length){
+      const target=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,bounds[0],1);
+      window._qbNowTimer=setTimeout(()=>{if(dateStr===U.today())render()},Math.max(1000,target-now));
+    }
   }
   const un=document.getElementById('untimed');un.replaceChildren();untimed.forEach(it=>un.appendChild(qcard(it)));if(!untimed.length)un.innerHTML='<p class="muted">なし</p>';
   const tl=document.getElementById('timeline');tl.replaceChildren();
