@@ -14,8 +14,7 @@
     {id:uid(),title:'ゲーム30分延長券',costPoints:100,icon:'🎮',isActive:true,createdAt:Date.now()},
     {id:uid(),title:'アイス券',costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
    rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}});
-  const db={allowed:{'papa@demo.local':{role:'admin',familyId:fam},'mama@demo.local':{role:'admin',familyId:fam},'g4@demo.local':{role:'member',familyId:fam,childUid:'kid-g4'},'yo@demo.local':{role:'member',familyId:fam,childUid:'kid-yo'}},
-   users:{'user-papa':{uid:'user-papa',email:'papa@demo.local',displayName:'パパ',avatarColor:'#1E1B4B',photoURL:'',role:'admin',familyId:fam},
+  const db={allowed:{},users:{},
           'user-mama':{uid:'user-mama',email:'mama@demo.local',displayName:'ママ',avatarColor:'#7C3AED',photoURL:'',role:'admin',familyId:fam},
           'kid-g4':{uid:'kid-g4',email:'g4@demo.local',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',role:'member',familyId:fam},
           'kid-yo':{uid:'kid-yo',email:'yo@demo.local',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',role:'member',familyId:fam}},
@@ -23,8 +22,8 @@
     monsters:[{id:'m1',name:'スラりん',icon:'🟢',description:'ぷるぷる震える森の小さなモンスター。毎日の歯みがきや片付けで倒せるぞ！',maxHp:150,sortOrder:1,isActive:true},
               {id:'m2',name:'ゴブリン隊長',icon:'👺',description:'ちょっと手ごわいイタズラ好きの隊長。お手伝いも合わせて集中攻撃しよう！',maxHp:250,sortOrder:2,isActive:true},
               {id:'m3',name:'フレアドラゴン',icon:'🐉',description:'炎をまとう強大なドラゴン！兄妹それぞれが自分の力で立ち向かう大ボスだ！',maxHp:400,sortOrder:3,isActive:true}],
-    children:{}},rooms:[{id:'room-1',name:'家族連絡',memberIds:['user-papa','user-mama','kid-g4','kid-yo'],lastMessageText:'',lastMessageAt:0,readStatus:{},createdBy:'user-papa',messages:[]}]};
-  for(const[id,k]of Object.entries(kids))db.family.children[id]={...k,...mk(id)};
+    children:{}},rooms:[{id:'room-1',name:'家族連絡',memberIds:[],lastMessageText:'',lastMessageAt:0,readStatus:{},createdBy:'',messages:[]}]};
+  /* 子どもは招待時にcreateChildで作る */
   return db;
  }
  function resetData(db){
