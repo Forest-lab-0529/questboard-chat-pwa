@@ -3,8 +3,8 @@
  const uid=()=> 'id-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
  function seed(){
   const fam='family-demo';
-  const kids={'kid-g4':{uid:'kid-g4',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',currentPoints:120,totalExp:140},
-              'kid-yo':{uid:'kid-yo',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',currentPoints:60,totalExp:40}};
+  const kids={'kid-g4':{uid:'kid-g4',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',currentPoints:0,totalExp:0},
+              'kid-yo':{uid:'kid-yo',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',currentPoints:0,totalExp:0}};
   const mk=(childUid)=>({quests:[
     {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',scheduledEndTime:'07:15',weekdays:[],targetDate:'',points:10,isActive:true},
     {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',scheduledEndTime:'17:00',weekdays:[],targetDate:'',points:20,isActive:true},
