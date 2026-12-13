@@ -52,13 +52,13 @@ if(u){const U=QB_U;let dateStr=U.today();
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.reviewedAt?new Date(h.reviewedAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
   const{placed,untimed}=U.layoutSchedule(items);
-  const qcard=(it)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
+  const qcard=(it,inTimeline)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
    t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
    if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');const hasList=it.checklist&&it.checklist.length;
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
-     btn.textContent=it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length;
+     btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
    else{btn.textContent=it.done?'取消':'クリア！';btn.onclick=()=>doToggle(it);}
    btn.disabled=locked||!!it.takenBy;row.appendChild(btn);d.appendChild(row)}return d};
@@ -92,7 +92,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const maxCols=Math.max(1,...placed.map(p=>p.cols));const cardW=Math.round(tl.parentElement.clientWidth*0.45);tl.dataset.cardW=cardW;tl.style.width=Math.max(tl.parentElement.clientWidth-52,maxCols*(cardW+4))+'px';
   const HOUR_PX=84,START_MIN=6*60;
   for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}
-  placed.forEach(p=>{const card=qcard(p);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
+  placed.forEach(p=>{const card=qcard(p,true);const s=U.toMinutes(p.scheduledTime);const e=(p.scheduledEndTime&&U.toMinutes(p.scheduledEndTime)>s)?U.toMinutes(p.scheduledEndTime):s+30;
    card.style.top=Math.max(0,(s-START_MIN)/60*HOUR_PX)+'px';
    card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
    const cw=parseInt(tl.dataset.cardW);card.style.left=(p.col*(cw+4)+2)+'px';card.style.width=cw+'px';
