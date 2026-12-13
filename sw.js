@@ -1,1 +1,1 @@
-const C='qb-v14';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['index.html','quest.html','css/style.css','js/store.js','js/utils.js']))));self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})
+const C='qb-v15';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['index.html','quest.html','css/style.css','js/store.js','js/utils.js']))));self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})

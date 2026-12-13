@@ -37,9 +37,16 @@
   let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
   const local=localStorage.getItem('qb_db_v1');
   if(snap&&snap.exists()&&snap.data().db){
-    const remote=JSON.stringify(snap.data().db);
-    if(!sameDb(local,snap.data().db)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
+    const remoteDb=snap.data().db;
+    const localDb=local?JSON.parse(local):null;
+    if(localDb&&((localDb.family.dataResetAt||0)>(remoteDb.family.dataResetAt||0))){
+      await f.fsMod.setDoc(ref,{db:localDb,updatedAt:Date.now(),updatedBy:clientId});
+      lastSynced=local;
+    }else{
+    const remote=JSON.stringify(remoteDb);
+    if(!sameDb(local,remoteDb)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
       if(!location.pathname.endsWith('index.html'))location.reload();}
+    }
   }else if(local){
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
     lastSynced=local;

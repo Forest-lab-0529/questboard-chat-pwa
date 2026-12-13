@@ -27,7 +27,22 @@
   for(const[id,k]of Object.entries(kids))db.family.children[id]={...k,...mk(id)};
   return db;
  }
- function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;save(d)}return d}}catch(e){}const d=seed();save(d);return d}
+ function resetData(db){
+  const fresh=seed();
+  for(const[id,ch]of Object.entries(db.family.children)){
+    const f=fresh.family.children[id];
+    ch.currentPoints=0;ch.totalExp=0;ch.dailyLogs={};ch.rewardOrders=[];ch.helpRequests=[];
+    ch.pointLedgers=[];ch.monsterProgress={};
+    if(f)ch.quests=f.quests;
+  }
+  for(const room of db.rooms){room.messages=[];room.lastMessageText='';room.lastMessageAt=0;room.readStatus={}}
+  db.family.dataResetAt=Date.now();
+  return db;
+ }
+ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){let dirty=false;
+      if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;dirty=true}
+      if(!d.family.dataResetV){resetData(d);d.family.dataResetV=1;dirty=true}
+      if(dirty)save(d);return d}}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
  function login(email,password){email=(email||'').trim().toLowerCase();const db=load();const allow=db.allowed[email];
