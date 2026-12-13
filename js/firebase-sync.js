@@ -29,9 +29,9 @@
  };
  async function startSync(f){
   const ref=f.fsMod.doc(f.db,'questboard_family','main');
-  const snap=await f.fsMod.getDoc(ref);
+  let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
   const local=localStorage.getItem('qb_db_v1');
-  if(snap.exists()&&snap.data().db){
+  if(snap&&snap.exists()&&snap.data().db){
     const remote=JSON.stringify(snap.data().db);
     if(remote!==local){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
       if(!location.pathname.endsWith('index.html'))location.reload();}

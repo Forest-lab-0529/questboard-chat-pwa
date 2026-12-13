@@ -13,8 +13,10 @@ service cloud.firestore {
     // ログイン済みで、かつ家族データ内の招待リスト(allowed)に
     // 自分のメールアドレスが載っている人だけ。
     match /questboard_family/{doc} {
-      allow read: if request.auth != null
-        && request.auth.token.email in resource.data.db.allowed;
+      allow get: if request.auth != null
+        && (resource == null
+            || request.auth.token.email in resource.data.db.allowed);
+      allow list: if false;
       // 初回作成（ドキュメントがまだ無いとき）だけログイン済みなら可
       allow create: if request.auth != null;
       allow update: if request.auth != null
