@@ -48,10 +48,32 @@ if(u){let editingMonster=null,editingReward=null;
   const il=document.getElementById('ilist');il.replaceChildren();
   Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.className='row';
    d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;
-   if(em!==u.email){const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
+   if(em!==u.email){
+     const br=document.createElement('button');br.className='btn sub';br.textContent=v.role==='admin'?'子ども(member)に変更':'親(admin)に変更';
+     br.onclick=()=>{const d2=QB.load();const entry=d2.allowed[em];if(!entry)return;
+       if(entry.role==='admin'){
+         // 既存の子どもプロフィールを消さずに紐付ける(未紐付けが1人なら自動、複数なら名前で選択、無ければ新規作成)
+         const linked=new Set(Object.values(d2.allowed).map(x=>x.childUid).filter(Boolean));
+         const unlinked=Object.values(d2.family.children).filter(c=>!linked.has(c.uid));
+         let childUid=(entry.childUid&&d2.family.children[entry.childUid])?entry.childUid:null;
+         if(!childUid&&unlinked.length===1)childUid=unlinked[0].uid;
+         if(!childUid&&unlinked.length>1){const nm=prompt('紐付ける子どもの名前を入力してください: '+unlinked.map(c=>c.displayName).join(' / '));
+           const hit=unlinked.find(c=>c.displayName===(nm||'').trim());if(!hit){alert('その名前の子どもが見つかりません');return}childUid=hit.uid}
+         if(!childUid){const nm=prompt('子どもの名前を入力してください');if(!nm||!nm.trim())return;childUid=QB.createChild(d2,nm.trim())}
+         if(!confirm(em+' を子ども(member)に変更しますか？親管理は開けなくなります'))return;
+         entry.role='member';entry.childUid=childUid;
+       }else{
+         if(!confirm(em+' を親(admin)に変更しますか？'))return;
+         entry.role='admin'; // childUidは保持し、memberに戻したとき同じ子に紐付く
+       }
+       const usr=Object.values(d2.users).find(x=>x.email===em);
+       if(usr){usr.role=entry.role;if(entry.role==='member'&&d2.family.children[entry.childUid])usr.displayName=d2.family.children[entry.childUid].displayName}
+       QB.save(d2);QB_toast(em+' の権限を '+entry.role+' に変更しました');render()};
+     d.appendChild(br);
+     const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
      bd.onclick=()=>{if(!confirm(em+' の招待を取り消しますか？このメールではログインできなくなります'))return;
        const d2=QB.load();const delAllow=d2.allowed[em];delete d2.allowed[em];
-       if(delAllow&&delAllow.childUid)delete d2.family.children[delAllow.childUid];d2.allowedDeleted=d2.allowedDeleted||{};d2.allowedDeleted[em]=Date.now();QB.save(d2);render()};
+       if(delAllow&&delAllow.role==='member'&&delAllow.childUid)delete d2.family.children[delAllow.childUid];d2.allowedDeleted=d2.allowedDeleted||{};d2.allowedDeleted[em]=Date.now();QB.save(d2);render()};
      d.appendChild(bd)}
    il.appendChild(d)});
  }

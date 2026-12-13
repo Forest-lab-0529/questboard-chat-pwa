@@ -49,10 +49,11 @@
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family)return d}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
- function login(email,password){email=(email||'').trim().toLowerCase();const db=load();let allow=db.allowed[email];
+ function login(email,password,allowBootstrap){email=(email||'').trim().toLowerCase();const db=load();let allow=db.allowed[email];
    if(!allow){
      const hasAdmin=Object.values(db.allowed).some(v=>v.role==='admin');
-     if(hasAdmin)throw new Error('ERR-001: 招待されていないメールアドレスです。家族の管理者にお問い合わせください');
+     // 同期前に空の端末で勝手にadminを作らない。admin自動作成は同期後/デモ時のみ(allowBootstrap)
+     if(hasAdmin||!allowBootstrap)throw new Error('ERR-001: 招待されていないメールアドレスです。家族の管理者にお問い合わせください');
      allow={role:'admin',familyId:'family-demo',createdAt:Date.now()};
      db.allowed[email]=allow;
      if(db.allowedDeleted)delete db.allowedDeleted[email];

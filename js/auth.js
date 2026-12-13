@@ -4,16 +4,18 @@ document.getElementById('login').onclick=async()=>{
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){err.textContent='ERR-002: メール形式が正しくありません';return}
  if(!p||p.length<6){err.textContent='ERR-002: パスワードは6文字以上にしてください（初回ログイン時にそのパスワードで登録されます）';return}
  let u=null;
- try{u=QB.login(e,p)}catch(ex){u=null}
+ try{u=QB.login(e,p,false)}catch(ex){u=null} // 同期前はadmin自動作成しない(子どもの端末がadmin化する事故防止)
  try{
    const r=await QB_firebaseLogin(e.toLowerCase(),p);
    if(r.mode==='demo')err.textContent='※Firebase未接続のためデモ動作です';
-   // 初めての端末では招待リストがまだ同期されていないため、同期後に再判定する
-   if(!u)u=QB.login(e,p);
+   // 同期後の招待リストで必ず再判定する(権限・ニックネーム・セッションを正に揃える)。
+   // admin自動作成はここだけ許可: 同期済みでadmin不在=初回セットアップ/ロックアウト復旧のときのみ発動する
+   try{u=QB.login(e,p,true)}catch(ex){err.textContent=ex.message;QB.logout();return}
  }catch(ex){
    if(!u&&ex.message&&ex.message.startsWith('ERR-001')){err.textContent=ex.message;QB.logout();return}
    if(ex.code==='auth/operation-not-allowed'||ex.code==='auth/configuration-not-found'){
      err.textContent='※Firebaseのメール/パスワード認証が未有効化のため、デモ動作で入ります。管理者はコンソールで有効化してください';
+     try{u=QB.login(e,p,true)}catch(ex2){err.textContent=ex2.message;QB.logout();return}
      await new Promise(r=>setTimeout(r,1600));
    }else{err.textContent='Firebaseログイン失敗: '+(ex.message||ex.code);QB.logout();return}
  }
