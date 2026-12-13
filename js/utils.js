@@ -6,7 +6,16 @@
  function periodKey(dateStr){const d=new Date(dateStr+'T00:00:00');const p=d.getDate()<=14?'P1':'P2';return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+p}
  function periodRange(dateStr){const d=new Date(dateStr+'T00:00:00');const y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=14)return{start:fmtDate(new Date(y,m,1)),end:fmtDate(new Date(y,m,14)),next:fmtDate(new Date(y,m,15))};const last=new Date(y,m+1,0);return{start:fmtDate(new Date(y,m,15)),end:fmtDate(last),next:fmtDate(new Date(y,m+1,1))}}
  function monsterIndexForPeriod(pk,count){let h=0;for(const c of pk)h=(h*31+c.charCodeAt(0))>>>0;return count?h%count:0}
- function levelOf(totalExp){const lv=Math.floor(totalExp/100)+1;const cur=totalExp%100;const titles=['見習い冒険者','駆け出し冒険者','一人前の冒険者','熟練冒険者','ギルドの星','勇者','伝説の勇者'];return{level:lv,cur,need:100,title:titles[Math.min(titles.length-1,Math.floor((lv-1)/3))]}}
+ const JOBS={
+  adventurer:{label:'冒険者',icon:'⚔️',titles:['見習い冒険者','半人前の冒険者','駆け出し冒険者','一人前の冒険者','期待の冒険者']},
+  ninja:{label:'忍者',icon:'🥷',titles:['忍びの卵','下忍','中忍','上忍','伝説の忍者']},
+  mage:{label:'魔法使い',icon:'🪄',titles:['魔法の卵','見習い魔法使い','一人前の魔法使い','大魔法使い','賢者']},
+  doctor:{label:'ドクター',icon:'🩺',titles:['ドクターの卵','研修医','一人前のドクター','名医','神の手']},
+  foodie:{label:'食いしん坊',icon:'🍙',titles:['ちょい食べ','食いしん坊','大食漢','グルメ王','伝説の胃袋']}
+ };
+ function levelOf(totalExp,job){const lv=Math.floor(totalExp/200)+1;const cur=totalExp%200;
+   const titles=(JOBS[job]||JOBS.adventurer).titles;
+   return{level:lv,cur,need:200,title:titles[Math.min(titles.length-1,Math.floor((lv-1)/20))]}}
  function boostedExp(base,percent){return Math.ceil(base*(1+percent/100))}
  function canChildEdit(dateStr){const t=today();return dateStr===t||dateStr===addDays(t,-1)}
  function overlaps(a,b){return a.start<b.end&&b.start<a.end}
@@ -19,6 +28,6 @@
  function addMinutes(hm,m){const[a,b]=hm.split(':').map(Number);const d=new Date(2000,0,1,a,b+m);return pad(d.getHours())+':'+pad(d.getMinutes())}
  function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
  function toMinutes(hm){const[a,b]=hm.split(':').map(Number);return a*60+b}
- const api={fmtDate,today,addDays,periodKey,periodRange,monsterIndexForPeriod,levelOf,boostedExp,canChildEdit,layoutSchedule,esc,pad,toMinutes,addMinutes};
+ const api={fmtDate,today,addDays,periodKey,periodRange,monsterIndexForPeriod,levelOf,JOBS,boostedExp,canChildEdit,layoutSchedule,esc,pad,toMinutes,addMinutes};
  g.QB_U=api; if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

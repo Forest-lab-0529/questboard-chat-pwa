@@ -19,12 +19,12 @@ if(u){const U=QB_U;let dateStr=U.today();
   const bar=document.getElementById('childbar');bar.replaceChildren();
   if(u.role==='admin'){const n=document.createElement('p');n.className='muted';n.textContent=child.displayName+' のボードを代行中（対象はタイトルバーで切替）';bar.appendChild(n)}
   const prog=QB.monsterProgress(db,child,dateStr);QB.save(db);
-  const lv=U.levelOf(child.totalExp),range=U.periodRange(dateStr),set=db.family.battleSettings;
+  const lv=U.levelOf(child.totalExp,child.currentJob),range=U.periodRange(dateStr),set=db.family.battleSettings;
   const b=document.getElementById('battle');b.replaceChildren();
   const title=document.createElement('div');title.textContent=`⚔️ 冒険バトルフィールド（期間: ${range.start.slice(5)} 〜 ${range.end.slice(5)}）`;b.appendChild(title);
   const vs=document.createElement('div');vs.className='vs';vs.style.position='relative';
-  const left=document.createElement('div');left.appendChild(QB_avatar(db.users[cid]||child,64));const ln=document.createElement('div');ln.textContent=`冒険者 Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
-  const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${lv.cur}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/100 ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
+  const left=document.createElement('div');left.appendChild(QB_avatar(db.users[cid]||child,64));const ln=document.createElement('div');ln.textContent=`Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
+  const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${Math.round(lv.cur/lv.need*100)}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/${lv.need} ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
   const mid=document.createElement('div');mid.innerHTML='<b style="font-size:22px">VS</b>';
   const right=document.createElement('div');
   if(prog.isDefeated){right.innerHTML=`<div class="monster-emoji" style="font-size:52px">🏆</div><div>討伐完了！平和な森</div><div class="muted" style="color:#E0E7FF">次回 ${range.next} まで獲得EXP +${set.postDefeatExpBoostPercent}%UP中！</div>`}

@@ -23,7 +23,7 @@
  }
  function resetData(db){
   for(const[id,ch]of Object.entries(db.family.children)){
-    ch.currentPoints=0;ch.totalExp=0;ch.dailyLogs={};ch.rewardOrders=[];ch.helpRequests=[];
+    ch.currentPoints=0;ch.totalExp=0;ch.jobExp={};ch.currentJob='adventurer';ch.dailyLogs={};ch.rewardOrders=[];ch.helpRequests=[];
     ch.pointLedgers=[];ch.monsterProgress={};
   }
   for(const room of db.rooms){room.messages=[];room.lastMessageText='';room.lastMessageAt=0;room.readStatus={}}
@@ -33,7 +33,7 @@
  function createChild(db,name){
   const id=uid();
   db.family.children[id]={uid:id,displayName:name||'子ども',avatarColor:'#3B82F6',photoURL:'',
-    currentPoints:0,totalExp:0,
+    currentPoints:0,totalExp:0,jobExp:{},currentJob:'adventurer',
     quests:[
       {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',scheduledEndTime:'07:15',weekdays:[],targetDate:'',points:10,isActive:true},
       {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',scheduledEndTime:'17:00',weekdays:[],targetDate:'',points:20,isActive:true},
@@ -45,6 +45,14 @@
       {id:uid(),title:'アイス券',costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
     rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}};
   return id;
+ }
+ function switchJob(childUid,job){
+  const db=load(),ch=db.family.children[childUid];if(!ch)return;
+  ch.jobExp=ch.jobExp||{};
+  ch.jobExp[ch.currentJob||'adventurer']=ch.totalExp;
+  ch.currentJob=job;
+  ch.totalExp=ch.jobExp[job]||0;
+  save(db);return db;
  }
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family)return d}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -117,7 +125,7 @@
   const idx=log.completedQuestIds.indexOf(questId);
   if(idx>=0){ // 取消: 初回値をそのまま差し戻し、モンスターHPも回復。討伐解除なら特別ptも差し戻し
    const p=log.awardedPointsMap[questId]||0,e=log.awardedExpMap[questId]||0;
-   log.completedQuestIds.splice(idx,1);child.currentPoints=Math.max(0,child.currentPoints-p);child.totalExp=Math.max(0,child.totalExp-e);
+   log.completedQuestIds.splice(idx,1);child.currentPoints=Math.max(0,child.currentPoints-p);child.totalExp=Math.max(0,child.totalExp-e);child.jobExp=child.jobExp||{};child.jobExp[child.currentJob||'adventurer']=child.totalExp;
    const wasDefeated=prog.isDefeated;prog.damageDealt=Math.max(0,prog.damageDealt-e);
    if(wasDefeated&&prog.damageDealt<prog.maxHp){prog.isDefeated=false;prog.defeatedAt=null;if(prog.bonusAwarded){child.currentPoints=Math.max(0,child.currentPoints-set.defeatBonusPoints);ledger(child,'monster_defeat','討伐取消による特別ポイント差し戻し',-set.defeatBonusPoints,0);prog.bonusAwarded=false}}
    ledger(child,'quest','取消: '+q.title,-p,-e);result={done:false,points:p,exp:e};
@@ -126,7 +134,7 @@
    if(log.awardedPointsMap[questId]!=null){p=log.awardedPointsMap[questId];e=log.awardedExpMap[questId];rate=log.bonusRateMap[questId]||0}
    else{rate=0;p=q.points;e=prog.isDefeated?U.boostedExp(q.points,set.postDefeatExpBoostPercent):q.points;log.awardedPointsMap[questId]=p;log.awardedExpMap[questId]=e;log.bonusRateMap[questId]=0}
    log.completedQuestIds.push(questId);log.comboCount=log.completedQuestIds.length;
-   child.currentPoints+=p;const before=U.levelOf(child.totalExp).level;child.totalExp+=e;const after=U.levelOf(child.totalExp).level;
+   child.currentPoints+=p;const before=U.levelOf(child.totalExp,child.currentJob).level;child.totalExp+=e;child.jobExp=child.jobExp||{};child.jobExp[child.currentJob||'adventurer']=child.totalExp;const after=U.levelOf(child.totalExp,child.currentJob).level;
    prog.damageDealt+=e;let defeated=false;
    if(!prog.isDefeated&&prog.damageDealt>=prog.maxHp){prog.isDefeated=true;prog.defeatedAt=Date.now();prog.bonusAwarded=true;child.currentPoints+=set.defeatBonusPoints;ledger(child,'monster_defeat','モンスター討伐特別報酬: '+prog.monsterName,set.defeatBonusPoints,0);defeated=true}
    ledger(child,'quest',q.title,p,e);
@@ -136,5 +144,5 @@
  }
  function commonClearedBy(db,dateStr,quest,selfUid){if(!quest.commonId||quest.commonMode!=='first')return null;
    for(const other of Object.values(db.family.children)){if(other.uid===selfUid)continue;const oq=other.quests.find(x=>x.commonId===quest.commonId);if(oq&&(other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))return other.displayName}return null}
- window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,resetData,createChild};
+ window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,resetData,createChild,switchJob};
 })();

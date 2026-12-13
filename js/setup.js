@@ -9,6 +9,26 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
   const d=QB.load(),usr=d.users[u.uid];usr.displayName=name;usr.avatarColor=col.value;usr.photoURL=photoData;usr.updatedAt=Date.now();
   const ch=d.family.children[QB.childIdFor(u)];if(ch&&u.role==='member'){ch.displayName=name;ch.avatarColor=col.value;ch.photoURL=photoData;ch.updatedAt=Date.now()}
   QB.save(d);QB_toast('プロフィールを保存しました')};
+ const jobbox=document.getElementById('jobbox');
+ if(jobbox){
+   const renderJobs=()=>{
+     const d=QB.load();const cid=QB.childIdFor(u);const ch=d.family.children[cid];
+     jobbox.replaceChildren();
+     if(!ch){jobbox.innerHTML='<p class="muted">子どものプロフィールがありません</p>';return}
+     const cur=ch.currentJob||'adventurer';
+     for(const[key,job]of Object.entries(QB_U.JOBS)){
+       const exp=(key===cur)?ch.totalExp:((ch.jobExp||{})[key]||0);
+       const lv=QB_U.levelOf(exp,key);
+       const b=document.createElement('button');
+       b.className='btn '+(key===cur?'':'sub');
+       b.style.cssText='width:100%;margin:4px 0;text-align:left';
+       b.textContent=job.icon+' '+job.label+'　Lv.'+lv.level+' '+lv.title+'（EXP '+exp+'）'+(key===cur?'　← いまのジョブ':'');
+       b.onclick=()=>{QB.switchJob(cid,key);QB_toast(job.label+'に切り替えました');renderJobs()};
+       jobbox.appendChild(b);
+     }
+   };
+   renderJobs();
+ }
  const lo=document.getElementById('logout');if(lo)lo.onclick=()=>{QB.logout();location.href='index.html'};
  const nt=document.getElementById('notify');if(nt)nt.onclick=async()=>{const ns=document.getElementById('nstat');if(!('Notification' in window)){ns.textContent='ERR-005: このブラウザは通知非対応です。ホーム画面に追加すると受け取れる場合があります';return}const r=await Notification.requestPermission();ns.textContent='通知: '+r};
 }
