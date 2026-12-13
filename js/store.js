@@ -60,8 +60,12 @@
    }
    let user=Object.values(db.users).find(u=>u.email===email);
    if(user&&user.role!==allow.role){user.role=allow.role;save(db)} // 権限は招待リストを正とする
+   if(user&&allow.role==='member'&&allow.childUid&&db.family.children[allow.childUid]
+      &&user.displayName!==db.family.children[allow.childUid].displayName){
+     user.displayName=db.family.children[allow.childUid].displayName;save(db)}
    if(!user){ // 招待されたメールは初回ログイン時にユーザー登録する
-     user={uid:allow.childUid||uid(),email,displayName:email.split('@')[0],avatarColor:'#3B82F6',photoURL:'',role:allow.role,familyId:allow.familyId};
+     user={uid:allow.childUid||uid(),email,
+       displayName:(allow.childUid&&db.family.children[allow.childUid])?db.family.children[allow.childUid].displayName:email.split('@')[0],avatarColor:'#3B82F6',photoURL:'',role:allow.role,familyId:allow.familyId};
      db.users[user.uid]=user;save(db);
    }
    localStorage.setItem(SES,JSON.stringify({uid:user.uid}));return user}
