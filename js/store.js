@@ -47,7 +47,11 @@
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
  function login(email,password){email=(email||'').trim().toLowerCase();const db=load();const allow=db.allowed[email];
    if(!allow)throw new Error('ERR-001: 招待されていないメールアドレスです。家族の管理者にお問い合わせください');
-   const user=Object.values(db.users).find(u=>u.email===email);if(!user)throw new Error('ERR-001: ユーザーが未登録です');
+   let user=Object.values(db.users).find(u=>u.email===email);
+   if(!user){ // 招待されたメールは初回ログイン時にユーザー登録する
+     user={uid:allow.childUid||uid(),email,displayName:email.split('@')[0],avatarColor:'#3B82F6',photoURL:'',role:allow.role,familyId:allow.familyId};
+     db.users[user.uid]=user;save(db);
+   }
    localStorage.setItem(SES,JSON.stringify({uid:user.uid}));return user}
  function logout(){localStorage.removeItem(SES)}
  function me(){const s=session();if(!s)return null;return load().users[s.uid]||null}

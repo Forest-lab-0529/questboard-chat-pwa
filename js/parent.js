@@ -46,7 +46,13 @@ if(u){let editingMonster=null,editingReward=null;
    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
    const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
   const il=document.getElementById('ilist');il.replaceChildren();
-  Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.textContent=`${em} (${v.role})`;il.appendChild(d)});
+  Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.className='row';
+   d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;
+   if(em!==u.email){const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
+     bd.onclick=()=>{if(!confirm(em+' の招待を取り消しますか？このメールではログインできなくなります'))return;
+       const d2=QB.load();delete d2.allowed[em];QB.save(d2);render()};
+     d.appendChild(bd)}
+   il.appendChild(d)});
  }
  function handleOrder(cid,oid,status){const db=QB.load(),ch=db.family.children[cid],o=ch.rewardOrders.find(x=>x.id===oid);if(!o||o.status!=='pending')return;
   o.status=status;o.handledByUid=u.uid;o.handledByName=u.displayName;o.updatedAt=Date.now();
