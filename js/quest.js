@@ -72,5 +72,5 @@ if(u){const U=QB_U;let dateStr=U.today();
    <button class="btn">やったー！</button></div>`;
   ov.querySelector('button').onclick=()=>ov.remove();document.body.appendChild(ov)}
  function showModal(t,b){document.getElementById('mtitle').textContent=t;document.getElementById('mbody').textContent=b;document.getElementById('modal').style.display='flex'}
- render();
+ try{render()}catch(e){document.getElementById('childbar').innerHTML='<p class="err">表示エラー: '+e.message+'</p>';console.error(e)}
 }
