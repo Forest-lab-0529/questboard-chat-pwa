@@ -20,9 +20,9 @@
      await reg.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:url||'quest.html'}});
    }catch(e){try{new Notification(title,{body})}catch(_){}}
  }
- window.QB_notifyCheck=function(oldDb,newDb){
+ window.QB_notifyCheck=async function(oldDb,newDb){
    const me=window.QB&&QB.me();if(!me||!oldDb||!newDb)return;
-   const p=prefs();
+   const p=prefs();const jobs=[];
    // チャット通知: 自分以外の新しいメッセージ
    if(p.chat){
      for(const room of newDb.rooms||[]){
@@ -30,19 +30,19 @@
        const oldIds=new Set((oldRoom?oldRoom.messages:[]).map(m=>m.id));
        for(const m of room.messages||[]){
          if(!oldIds.has(m.id)&&m.senderUid!==me.uid)
-           show('💬 '+room.name,(m.senderName||'')+': '+(m.text||'').slice(0,60),'chat.html?room='+room.id);
+           jobs.push(show('💬 '+room.name,(m.senderName||'')+': '+(m.text||'').slice(0,60),'chat.html?room='+room.id));
        }
      }
    }
    // クエスト通知: 対象の子どもに突発クエストが追加されたら
    if(p.quest){
      for(const[childId,ch]of Object.entries(newDb.family.children||{})){
-       if(me.role==='member'&&me.uid!==childId)continue;
+       if(me.uid!==childId)continue; // 対象の子ども本人だけに通知（adminには出さない）
        const oldCh=(oldDb.family.children||{})[childId];
        const oldIds=new Set((oldCh?oldCh.quests:[]).map(q=>q.id));
        for(const q of ch.quests||[]){
          if(!oldIds.has(q.id)&&q.questType==='adhoc')
-           show('⚔️ 新しいクエスト！',ch.displayName+'「'+q.title+'」が追加されたよ','quest.html');
+           jobs.push(show('⚔️ 新しいクエスト！',ch.displayName+'「'+q.title+'」が追加されたよ','quest.html'));
        }
      }
    }
@@ -53,13 +53,14 @@
        const oldHelp=new Set((oldCh?oldCh.helpRequests:[]).map(h=>h.id));
        for(const h of ch.helpRequests||[])
          if(!oldHelp.has(h.id)&&h.approvalStatus==='pending')
-           show('🤝 お手伝い申請',ch.displayName+'「'+h.title+'」希望'+h.requestedPoints+'pt','parent.html');
+           jobs.push(show('🤝 お手伝い申請',ch.displayName+'「'+h.title+'」希望'+h.requestedPoints+'pt','parent.html'));
        const oldOrd=new Set((oldCh?oldCh.rewardOrders:[]).map(o=>o.id));
        for(const o of ch.rewardOrders||[])
          if(!oldOrd.has(o.id)&&o.status==='pending')
-           show('🎁 ご褒美交換申請',ch.displayName+'「'+o.rewardTitle+'」','parent.html');
+           jobs.push(show('🎁 ご褒美交換申請',ch.displayName+'「'+o.rewardTitle+'」','parent.html'));
      }
    }
+   await Promise.all(jobs); // 表示完了を待ってから呼び出し側が再読み込みする
  };
  // マイページの通知設定UI
  if(document.body&&document.body.dataset.page==='mypage.html'){

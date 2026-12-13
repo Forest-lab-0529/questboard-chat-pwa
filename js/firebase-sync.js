@@ -65,14 +65,14 @@
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
     lastSynced=local;
   }
-  f.fsMod.onSnapshot(ref,s=>{
+  f.fsMod.onSnapshot(ref,async s=>{
     if(!s.exists())return;const d=s.data();
     if(d.updatedBy===clientId)return;
     const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
     if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
     const remote=JSON.stringify(mergeLocalUsers(d.db));
     if(!sameDb(localStorage.getItem('qb_db_v1'),JSON.parse(remote))){
-      try{if(window.QB_notifyCheck)QB_notifyCheck(JSON.parse(localStorage.getItem('qb_db_v1')||'null'),JSON.parse(remote))}catch(e){}
+      try{if(window.QB_notifyCheck)await Promise.race([QB_notifyCheck(JSON.parse(localStorage.getItem('qb_db_v1')||'null'),JSON.parse(remote)),new Promise(r=>setTimeout(r,2000))])}catch(e){} // 通知表示が終わる前にreloadで消えないよう待つ（最大2秒）
       localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
