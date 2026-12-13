@@ -41,7 +41,7 @@
  }
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){let dirty=false;
       if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;dirty=true}
-      if(!d.family.dataResetV){resetData(d);d.family.dataResetV=1;dirty=true}
+      if(d.family.dataResetV!==2){resetData(d);d.family.dataResetV=2;dirty=true}
       if(dirty)save(d);return d}}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}

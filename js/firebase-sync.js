@@ -54,6 +54,8 @@
   f.fsMod.onSnapshot(ref,s=>{
     if(!s.exists())return;const d=s.data();
     if(d.updatedBy===clientId)return;
+    const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
+    if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
     const remote=JSON.stringify(d.db);
     if(!sameDb(localStorage.getItem('qb_db_v1'),d.db)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
   });
