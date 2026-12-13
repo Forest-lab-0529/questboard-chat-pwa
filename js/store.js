@@ -3,8 +3,6 @@
  const uid=()=> 'id-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
  function seed(){
   const fam='family-demo';
-  const kids={'kid-g4':{uid:'kid-g4',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',currentPoints:0,totalExp:0},
-              'kid-yo':{uid:'kid-yo',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',currentPoints:0,totalExp:0}};
   const mk=(childUid)=>({quests:[
     {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',scheduledEndTime:'07:15',weekdays:[],targetDate:'',points:10,isActive:true},
     {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',scheduledEndTime:'17:00',weekdays:[],targetDate:'',points:20,isActive:true},
@@ -15,9 +13,6 @@
     {id:uid(),title:'アイス券',costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
    rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}});
   const db={allowed:{},users:{},
-          'user-mama':{uid:'user-mama',email:'mama@demo.local',displayName:'ママ',avatarColor:'#7C3AED',photoURL:'',role:'admin',familyId:fam},
-          'kid-g4':{uid:'kid-g4',email:'g4@demo.local',displayName:'小学4年生',avatarColor:'#3B82F6',photoURL:'',role:'member',familyId:fam},
-          'kid-yo':{uid:'kid-yo',email:'yo@demo.local',displayName:'年少さん',avatarColor:'#EC4899',photoURL:'',role:'member',familyId:fam}},
    family:{familyName:'マイファミリー',pointPerYen:10,pointRateV2:true,battleSettings:{defeatBonusPoints:100,postDefeatExpBoostPercent:20,updatedAt:Date.now()},
     monsters:[{id:'m1',name:'スラりん',icon:'🟢',description:'ぷるぷる震える森の小さなモンスター。毎日の歯みがきや片付けで倒せるぞ！',maxHp:150,sortOrder:1,isActive:true},
               {id:'m2',name:'ゴブリン隊長',icon:'👺',description:'ちょっと手ごわいイタズラ好きの隊長。お手伝いも合わせて集中攻撃しよう！',maxHp:250,sortOrder:2,isActive:true},
@@ -27,21 +22,27 @@
   return db;
  }
  function resetData(db){
-  const fresh=seed();
   for(const[id,ch]of Object.entries(db.family.children)){
-    const f=fresh.family.children[id];
     ch.currentPoints=0;ch.totalExp=0;ch.dailyLogs={};ch.rewardOrders=[];ch.helpRequests=[];
     ch.pointLedgers=[];ch.monsterProgress={};
-    if(f)ch.quests=f.quests;
   }
   for(const room of db.rooms){room.messages=[];room.lastMessageText='';room.lastMessageAt=0;room.readStatus={}}
   db.family.dataResetAt=Date.now();
   return db;
  }
  function createChild(db,name){
-  const id=uid();const fresh=seed();const tpl=Object.values(fresh.family.children)[0];
+  const id=uid();
   db.family.children[id]={uid:id,displayName:name||'子ども',avatarColor:'#3B82F6',photoURL:'',
-    currentPoints:0,totalExp:0,quests:tpl.quests,dailyLogs:{},rewards:tpl.rewards,
+    currentPoints:0,totalExp:0,
+    quests:[
+      {id:uid(),title:'朝の歯みがき',questType:'daily',scheduledTime:'07:00',scheduledEndTime:'07:15',weekdays:[],targetDate:'',points:10,isActive:true},
+      {id:uid(),title:'宿題・学習',questType:'daily',scheduledTime:'16:00',scheduledEndTime:'17:00',weekdays:[],targetDate:'',points:20,isActive:true},
+      {id:uid(),title:'お片付け',questType:'daily',scheduledTime:'18:30',scheduledEndTime:'19:00',weekdays:[],targetDate:'',points:15,isActive:true},
+      {id:uid(),title:'お風呂そうじ',questType:'weekly',scheduledTime:'',scheduledEndTime:'',weekdays:[6],targetDate:'',points:30,isActive:true}],
+    dailyLogs:{},
+    rewards:[
+      {id:uid(),title:'ゲーム30分延長券',costPoints:100,icon:'🎮',isActive:true,createdAt:Date.now()},
+      {id:uid(),title:'アイス券',costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
     rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}};
   return id;
  }
