@@ -20,10 +20,18 @@
  function canChildEdit(dateStr){const t=today();return dateStr>=addDays(t,-1)&&dateStr<=addDays(t,1)}
  function overlaps(a,b){return a.start<b.end&&b.start<a.end}
  // SCR-003: 重なる予定をグループ化し最大3件まで横等分、4件目以降は未定エリアへ
- function layoutSchedule(items){const timed=items.filter(i=>i.scheduledTime),untimed=items.filter(i=>!i.scheduledTime);const placed=[];const groups=[];
-   const sorted=[...timed].sort((a,b)=>a.scheduledTime.localeCompare(b.scheduledTime));
-   for(const it of sorted){const s=it.scheduledTime,e=(it.scheduledEndTime&&it.scheduledEndTime>s)?it.scheduledEndTime:addMinutes(s,30);let grp=groups.find(gr=>overlaps({start:gr.start,end:gr.end},{start:s,end:e}));if(!grp){grp={start:s,end:e,items:[]};groups.push(grp)}grp.start=grp.start<s?grp.start:s;grp.end=grp.end>e?grp.end:e;grp.items.push(it)}
-   for(const gr of groups){gr.items.forEach((it,i)=>{placed.push({...it,col:i,cols:gr.items.length})})}
+ function layoutSchedule(items){const timed=items.filter(i=>i.scheduledTime),untimed=items.filter(i=>!i.scheduledTime);const placed=[];
+   const sorted=[...timed].sort((a,b)=>a.scheduledTime.localeCompare(b.scheduledTime)||((a.scheduledEndTime||'').localeCompare(b.scheduledEndTime||'')));
+   // 列を再利用する: 終わった列には次の予定を入れる（長い予定が短い予定を押し出さない）
+   const laneEnds=[];
+   for(const it of sorted){
+     const s=it.scheduledTime,e=(it.scheduledEndTime&&it.scheduledEndTime>s)?it.scheduledEndTime:addMinutes(s,30);
+     let col=laneEnds.findIndex(end=>end<=s);
+     if(col<0){col=laneEnds.length;laneEnds.push(e)}else laneEnds[col]=e;
+     placed.push({...it,col,cols:0});
+   }
+   const cols=Math.max(1,laneEnds.length);
+   placed.forEach(p=>p.cols=cols);
    return{placed,untimed}}
  function addMinutes(hm,m){const[a,b]=hm.split(':').map(Number);const d=new Date(2000,0,1,a,b+m);return pad(d.getHours())+':'+pad(d.getMinutes())}
  function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
