@@ -59,6 +59,7 @@
      save(db);
    }
    let user=Object.values(db.users).find(u=>u.email===email);
+   if(user&&user.role!==allow.role){user.role=allow.role;save(db)} // 権限は招待リストを正とする
    if(!user){ // 招待されたメールは初回ログイン時にユーザー登録する
      user={uid:allow.childUid||uid(),email,displayName:email.split('@')[0],avatarColor:'#3B82F6',photoURL:'',role:allow.role,familyId:allow.familyId};
      db.users[user.uid]=user;save(db);
@@ -66,7 +67,9 @@
    localStorage.setItem(SES,JSON.stringify({uid:user.uid}));return user}
  function logout(){localStorage.removeItem(SES)}
  function me(){const s=session();if(!s)return null;return load().users[s.uid]||null}
- function guard(needAdmin){const u=me();if(!u){location.href='index.html';return null}if(needAdmin&&u.role!=='admin'){alert('ERR-003: アクセス権限がありません');location.href='quest.html';return null}return u}
+ function guard(needAdmin){const u=me();if(!u){location.href='index.html';return null}
+   const allow=load().allowed[u.email];if(allow)u.role=allow.role;
+   if(needAdmin&&u.role!=='admin'){alert('ERR-003: アクセス権限がありません');location.href='quest.html';return null}return u}
  function childIdFor(user){const db=load();
    if(user.role==='member'){
      if(db.family.children[user.uid])return user.uid;
