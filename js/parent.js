@@ -59,8 +59,8 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    d.append(be,bt);ml.appendChild(d)});
   document.getElementById('rewardnote').textContent=`ここで追加・編集したご褒美は、タイトルバーで選択中の ${ch.displayName} のショップに表示されます。`;
   const rl=document.getElementById('rlist');rl.replaceChildren();
-  ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${yen(r.costPoints)} ${r.isActive?'':'【無効】'}</span>`;
-   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingReward=r.id;document.getElementById('rtitle').value=r.title;document.getElementById('ricon').value=r.icon;document.getElementById('rcost').value=r.costPoints/rate();document.getElementById('radd').textContent='編集を保存';document.getElementById('rcancel').style.display='';document.getElementById('rtitle').scrollIntoView({behavior:'smooth'})};
+  ch.rewards.forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${r.icon} ${QB_U.esc(r.title)} ${(r.costYen!=null?r.costYen.toLocaleString()+'円（'+Math.round(r.costYen*rate()).toLocaleString()+'pt）':yen(r.costPoints))} ${r.isActive?'':'【無効】'}</span>`;
+   const be=document.createElement('button');be.className='btn sub';be.textContent='編集';be.onclick=()=>{editingReward=r.id;document.getElementById('rtitle').value=r.title;document.getElementById('ricon').value=r.icon;document.getElementById('rcost').value=(r.costYen!=null?r.costYen:r.costPoints/rate());document.getElementById('radd').textContent='編集を保存';document.getElementById('rcancel').style.display='';document.getElementById('rtitle').scrollIntoView({behavior:'smooth'})};
    const b=document.createElement('button');b.className='btn sub';b.textContent=r.isActive?'無効化':'有効化';b.onclick=()=>{const d2=QB.load();const rr=d2.family.children[sel.value].rewards.find(x=>x.id===r.id);rr.isActive=!rr.isActive;QB.save(d2);render()};
    d.append(be,b);rl.appendChild(d)});
   const ol=document.getElementById('olist');ol.replaceChildren();
@@ -147,9 +147,9 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
   else{db.family.monsters.push({id:QB.uid(),description:'',isActive:true,...vals});QB_toast('モンスターを追加しました')}
   QB.save(db);render()};
  document.getElementById('rcancel').onclick=()=>{editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none'};
- document.getElementById('radd').onclick=()=>{const title=document.getElementById('rtitle').value.trim(),cost=toPt(parseFloat(document.getElementById('rcost').value)||0);
-  if(!title||title.length>30||!(cost>=1&&cost<=9999)){alert('ERR-002: 名前1〜30文字、必要金額は円で入力してください');return}
-  const db=QB.load(),ch=child(db);const vals={title,costPoints:cost,icon:document.getElementById('ricon').value||'🎁'};
+ document.getElementById('radd').onclick=()=>{const title=document.getElementById('rtitle').value.trim(),costYen=parseFloat(document.getElementById('rcost').value)||0;
+  if(!title||title.length>30||!(costYen>0&&costYen<=50000)){alert('ERR-002: 名前1〜30文字、必要金額は円で入力してください（上限50,000円）');return}
+  const db=QB.load(),ch=child(db);const vals={title,costYen,costPoints:Math.round(costYen*rate()),icon:document.getElementById('ricon').value||'🎁'};
   if(editingReward){Object.assign(ch.rewards.find(x=>x.id===editingReward),vals);editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none';QB_toast(`${ch.displayName} のご褒美を更新しました`)}
   else{ch.rewards.push({id:QB.uid(),isActive:true,createdAt:Date.now(),...vals});QB_toast(`${ch.displayName} のショップに「${title}」を追加しました`)}
   QB.save(db);document.getElementById('rtitle').value='';render()};

@@ -24,7 +24,7 @@
 <button class="btn" id="madd">モンスター追加</button> <button class="btn sub" id="mcancel" style="display:none">編集をやめる</button></div>
 <div class="card"><h2>🎁 ご褒美管理</h2><p class="muted" id="rewardnote"></p>
 <h3 class="subsec">➕ ご褒美追加・編集</h3>
-<label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要金額（円）</label><input id="rcost" type="number" value="10" step="0.1"></div></div>
+<label>名前（1〜30文字）</label><input id="rtitle" maxlength="30"><div class="row"><div><label>アイコン</label><input id="ricon" value="🎁"></div><div><label>必要金額（円・上限50,000円）</label><input id="rcost" type="number" value="10" step="0.1" min="0.1" max="50000"></div></div>
 <button class="btn" id="radd">ご褒美追加</button> <button class="btn sub" id="rcancel" style="display:none">編集をやめる</button>
 <h3 class="subsec">📋 登録済みご褒美（編集可）</h3><div id="rlist"></div></div>
 <div class="card"><h2>💰 ポイント手動調整</h2><p class="muted">※残高そのものを書き換えるのではなく、現在の残高に<b>増減分</b>を足し引きします。例: 「5」と入れると5円分（50pt）追加、「-3」と入れると3円分（30pt）減らします。</p><label>増減金額（円）</label><input id="adj" type="number" placeholder="例: 5 / -3" step="0.1"><button class="btn" id="adjbtn">増減を反映する</button></div>
@@ -35,4 +35,4 @@
 <div class="card"><h2>💬 チャットルーム作成</h2><label>ルーム名（1〜30文字）</label><input id="roomname" maxlength="30"><button class="btn" id="roomadd">ルームを作成</button></div>
 <div class="card"><h2>✉️ 招待メール管理</h2><label>メール</label><input id="iemail" type="email"><label>ロール</label><select id="irole"><option value="member">子ども(member)</option><option value="admin">親(admin)</option></select><label>子どもの名前（memberの場合・新規作成されます）</label><input id="ichildname" placeholder="例: 小学4年生">
 <button class="btn" id="iadd">招待を追加</button><div id="ilist"></div></div>
-<script src="js/firebase-config.js?v=61"></script><script src="js/constants.js?v=61"></script><script src="js/utils.js?v=61"></script><script src="js/sound.js?v=61"></script><script src="js/store.js?v=61"></script><script src="js/firebase-sync.js?v=61"></script><script src="js/notify.js?v=61"></script><script src="js/chrome.js?v=61"></script><script src="js/parent.js?v=61"></script></main></body></html>
+<script src="js/firebase-config.js?v=62"></script><script src="js/constants.js?v=62"></script><script src="js/utils.js?v=62"></script><script src="js/sound.js?v=62"></script><script src="js/store.js?v=62"></script><script src="js/firebase-sync.js?v=62"></script><script src="js/notify.js?v=62"></script><script src="js/chrome.js?v=62"></script><script src="js/parent.js?v=62"></script></main></body></html>
