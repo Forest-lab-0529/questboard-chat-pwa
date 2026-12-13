@@ -59,6 +59,8 @@
     }else{
     const remote=JSON.stringify(remoteDb);
     if(!sameDb(local,remoteDb)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
+      // ローカル側にだけある招待/ユーザーをマージした場合はクラウドへも反映する
+      f.fsMod.setDoc(ref,{db:remoteDb,updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{});
       if(!location.pathname.endsWith('index.html'))location.reload();}
     }
   }else if(local){
