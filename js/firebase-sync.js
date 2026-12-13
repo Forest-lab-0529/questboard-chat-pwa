@@ -36,8 +36,18 @@
      for(const[em,ev]of Object.entries(local.allowed||{}))
        if(!remoteDb.allowed[em]&&ev&&ev.createdAt&&ev.createdAt>(tomb[em]||0))remoteDb.allowed[em]=ev;
      // ユーザーは招待が生きているメール分だけ補う（削除済み招待のユーザーを復活させない）
-     for(const[uid,ev]of Object.entries(local.users||{}))
-       if(!remoteDb.users[uid]&&ev&&remoteDb.allowed[ev.email])remoteDb.users[uid]=ev;
+     for(const[uid,ev]of Object.entries(local.users||{})){
+       if(!ev||!remoteDb.allowed[ev.email])continue;
+       const rv=remoteDb.users[uid];
+       if(!rv||(ev.updatedAt||0)>(rv.updatedAt||0))remoteDb.users[uid]=ev;
+     }
+     // 子どもプロフィール（名前・色・画像）も新しい方を優先
+     for(const[cid,ev]of Object.entries((local.family||{}).children||{})){
+       const rv=((remoteDb.family||{}).children||{})[cid];
+       if(rv&&ev&&(ev.updatedAt||0)>(rv.updatedAt||0)){
+         rv.displayName=ev.displayName;rv.avatarColor=ev.avatarColor;rv.photoURL=ev.photoURL;rv.updatedAt=ev.updatedAt;
+       }
+     }
    }catch(e){}
    return remoteDb;
  };

@@ -7,8 +7,8 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
  const del=document.getElementById('delphoto');if(del)del.onclick=()=>{photoData='';QB_toast('保存すると画像が削除されます')};
  document.getElementById('save').onclick=()=>{const name=document.getElementById('name').value.trim();if(!name||name.length>20){alert('ERR-002: ニックネームは1〜20文字です');return}
   const d=QB.load(),usr=d.users[u.uid];usr.displayName=name;usr.avatarColor=col.value;usr.photoURL=photoData;usr.updatedAt=Date.now();
-  const ch=d.family.children[QB.childIdFor(u)];if(ch&&u.role==='member'){ch.displayName=name;ch.avatarColor=col.value;ch.photoURL=photoData}
-  QB.save(d);QB_toast('ニックネームを保存しました');setTimeout(()=>location.reload(),600)};
+  const ch=d.family.children[QB.childIdFor(u)];if(ch&&u.role==='member'){ch.displayName=name;ch.avatarColor=col.value;ch.photoURL=photoData;ch.updatedAt=Date.now()}
+  QB.save(d);QB_toast('プロフィールを保存しました')};
  const lo=document.getElementById('logout');if(lo)lo.onclick=()=>{QB.logout();location.href='index.html'};
  const nt=document.getElementById('notify');if(nt)nt.onclick=async()=>{const ns=document.getElementById('nstat');if(!('Notification' in window)){ns.textContent='ERR-005: このブラウザは通知非対応です。ホーム画面に追加すると受け取れる場合があります';return}const r=await Notification.requestPermission();ns.textContent='通知: '+r};
 }

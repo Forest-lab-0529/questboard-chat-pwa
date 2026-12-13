@@ -23,7 +23,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const b=document.getElementById('battle');b.replaceChildren();
   const title=document.createElement('div');title.textContent=`⚔️ 冒険バトルフィールド（期間: ${range.start.slice(5)} 〜 ${range.end.slice(5)}）`;b.appendChild(title);
   const vs=document.createElement('div');vs.className='vs';vs.style.position='relative';
-  const left=document.createElement('div');left.appendChild(QB_avatar(db.users[cid]||child,64));const ln=document.createElement('div');ln.textContent=`${child.displayName} Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
+  const left=document.createElement('div');left.appendChild(QB_avatar(db.users[cid]||child,64));const ln=document.createElement('div');ln.textContent=`冒険者 Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
   const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${lv.cur}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/100 ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
   const mid=document.createElement('div');mid.innerHTML='<b style="font-size:22px">VS</b>';
   const right=document.createElement('div');
