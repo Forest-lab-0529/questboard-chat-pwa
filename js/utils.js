@@ -17,7 +17,7 @@
    const titles=(JOBS[job]||JOBS.adventurer).titles;
    return{level:lv,cur,need:200,title:titles[Math.min(titles.length-1,Math.floor((lv-1)/20))]}}
  function boostedExp(base,percent){return Math.ceil(base*(1+percent/100))}
- function canChildEdit(dateStr){const t=today();return dateStr===t||dateStr===addDays(t,-1)}
+ function canChildEdit(dateStr){const t=today();return dateStr>=addDays(t,-1)&&dateStr<=addDays(t,1)}
  function overlaps(a,b){return a.start<b.end&&b.start<a.end}
  // SCR-003: 重なる予定をグループ化し最大3件まで横等分、4件目以降は未定エリアへ
  function layoutSchedule(items){const timed=items.filter(i=>i.scheduledTime),untimed=items.filter(i=>!i.scheduledTime);const placed=[];const groups=[];

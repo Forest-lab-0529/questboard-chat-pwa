@@ -3,9 +3,23 @@ if(u){const U=QB_U;let dateStr=U.today();
  let battleCompact=false;
  window.addEventListener('scroll',()=>{const b=document.getElementById('battle');if(!b)return;
    if(!battleCompact&&window.scrollY>300){battleCompact=true;b.classList.add('compact')}
-   else if(battleCompact&&window.scrollY<120){battleCompact=false;b.classList.remove('compact')}},{passive:true});const dateEl=document.getElementById('date');dateEl.value=dateStr;
- document.getElementById('prev').onclick=()=>{dateStr=U.addDays(dateStr,-1);dateEl.value=dateStr;render()};
- document.getElementById('next').onclick=()=>{dateStr=U.addDays(dateStr,1);dateEl.value=dateStr;render()};
+   else if(battleCompact&&window.scrollY<120){battleCompact=false;b.classList.remove('compact')}},{passive:true});const dateEl=document.getElementById('date');
+ // 参照範囲は今日の前後20日。プルダウンに日付と曜日を表示
+ const RANGE=20,todayStr=U.today();
+ const dowJa=['日','月','火','水','木','金','土'];
+ for(let i=-RANGE;i<=RANGE;i++){
+   const ds=U.addDays(todayStr,i),d=new Date(ds+'T00:00:00');
+   const rel=i===0?'今日':i===-1?'昨日':i===1?'明日':'';
+   const o=document.createElement('option');o.value=ds;
+   o.textContent=(rel?rel+' ':'')+(d.getMonth()+1)+'/'+d.getDate()+'（'+dowJa[d.getDay()]+'）';
+   dateEl.appendChild(o);
+ }
+ dateEl.value=dateStr;
+ const moveDate=n=>{const ds=U.addDays(dateStr,n);
+   if(ds<U.addDays(todayStr,-RANGE)||ds>U.addDays(todayStr,RANGE))return;
+   dateStr=ds;dateEl.value=dateStr;render()};
+ document.getElementById('prev').onclick=()=>moveDate(-1);
+ document.getElementById('next').onclick=()=>moveDate(1);
  dateEl.onchange=()=>{dateStr=dateEl.value;render()};
  function questsFor(db,child){const dow=new Date(dateStr+'T00:00:00').getDay();return child.quests.filter(q=>q.isActive&&(q.questType==='daily'||(q.questType==='weekly'&&(q.weekdays||[]).includes(dow))||(q.questType==='adhoc'&&q.targetDate===dateStr)))}
  function render(){const db=QB.load();const cid=QB.childIdFor(u);const child=db.family.children[cid];
@@ -31,7 +45,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   else{const pct=Math.max(0,(prog.maxHp-prog.damageDealt)/prog.maxHp*100);right.innerHTML=`<div class="monster-emoji" style="font-size:52px">${prog.monsterIcon}</div><div>${prog.monsterName}</div><div class="bar" style="width:150px"><i style="width:${pct}%"></i></div><div style="font-size:11px;opacity:.8">HP（数値はヒミツ）</div>`}
   vs.append(left,mid,right);b.appendChild(vs);
   const locked=u.role==='member'&&!U.canChildEdit(dateStr);
-  document.getElementById('locknote').textContent=locked?'🔒 子どもは当日と前日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
+  document.getElementById('locknote').textContent=locked?'🔒 子どもは昨日・今日・明日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
   const log=child.dailyLogs[dateStr]||{completedQuestIds:[]};
   const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid),
    checkState:(log.checklistState||{})[q.id]||null}));

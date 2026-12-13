@@ -108,7 +108,7 @@
  // --- クエスト達成/取消（トランザクション相当を単一保存で原子的に） ---
  function toggleQuest(childUid,dateStr,questId,byUser){
   const db=load(),child=db.family.children[childUid];if(!child)throw new Error('子どもが見つかりません');
-  if(byUser.role==='member'&&!U.canChildEdit(dateStr))throw new Error('ERR-002: 子どもは当日と前日のみ操作できます');
+  if(byUser.role==='member'&&!U.canChildEdit(dateStr))throw new Error('ERR-002: 子どもは昨日・今日・明日だけ操作できます');
   const q=child.quests.find(x=>x.id===questId);if(!q)throw new Error('クエストが見つかりません');
   // 共通クエスト（先着モード）: 他の子が同日クリア済みならクリア不可
   const alreadyMine=(child.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(questId);
