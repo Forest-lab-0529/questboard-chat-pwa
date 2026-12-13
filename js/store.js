@@ -39,9 +39,22 @@
   db.family.dataResetAt=Date.now();
   return db;
  }
+ function createChild(db,name){
+  const id=uid();const fresh=seed();const tpl=Object.values(fresh.family.children)[0];
+  db.family.children[id]={uid:id,displayName:name||'子ども',avatarColor:'#3B82F6',photoURL:'',
+    currentPoints:0,totalExp:0,quests:tpl.quests,dailyLogs:{},rewards:tpl.rewards,
+    rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}};
+  return id;
+ }
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){let dirty=false;
       if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;dirty=true}
-      if(d.family.dataResetV!==2){resetData(d);d.family.dataResetV=2;dirty=true}
+      if(d.family.dataResetV!==3){
+        resetData(d);d.family.children={};
+        d.allowedDeleted=d.allowedDeleted||{};
+        for(const[em,v]of Object.entries(d.allowed)){
+          if(!(v.role==='admin'&&v.createdAt)){delete d.allowed[em];d.allowedDeleted[em]=Date.now()}
+        }
+        d.family.dataResetV=3;dirty=true}
       if(dirty)save(d);return d}}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
@@ -110,5 +123,5 @@
  }
  function commonClearedBy(db,dateStr,quest,selfUid){if(!quest.commonId||quest.commonMode!=='first')return null;
    for(const other of Object.values(db.family.children)){if(other.uid===selfUid)continue;const oq=other.quests.find(x=>x.commonId===quest.commonId);if(oq&&(other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))return other.displayName}return null}
- window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy};
+ window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,resetData,createChild};
 })();

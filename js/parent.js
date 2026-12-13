@@ -45,14 +45,13 @@ if(u){let editingMonster=null,editingReward=null;
   Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
    const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
-  const ichild=document.getElementById('ichild');
-  if(ichild&&!ichild.options.length)Object.values(db.family.children).forEach(c=>{const o=document.createElement('option');o.value=c.uid;o.textContent=c.displayName;ichild.appendChild(o)});
   const il=document.getElementById('ilist');il.replaceChildren();
   Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.className='row';
    d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;
    if(em!==u.email){const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
      bd.onclick=()=>{if(!confirm(em+' の招待を取り消しますか？このメールではログインできなくなります'))return;
-       const d2=QB.load();delete d2.allowed[em];d2.allowedDeleted=d2.allowedDeleted||{};d2.allowedDeleted[em]=Date.now();QB.save(d2);render()};
+       const d2=QB.load();const delAllow=d2.allowed[em];delete d2.allowed[em];
+       if(delAllow&&delAllow.childUid)delete d2.family.children[delAllow.childUid];d2.allowedDeleted=d2.allowedDeleted||{};d2.allowedDeleted[em]=Date.now();QB.save(d2);render()};
      d.appendChild(bd)}
    il.appendChild(d)});
  }
@@ -90,7 +89,11 @@ if(u){let editingMonster=null,editingReward=null;
   QB.save(db);document.getElementById('rtitle').value='';render()};
  document.getElementById('adjbtn').onclick=()=>{const v=toPt(parseFloat(document.getElementById('adj').value)||0);if(!v||v<-1000||v>1000){alert('ERR-002: 増減金額を円で入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
  document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}const role=document.getElementById('irole').value;
-   db.allowed[em]={role,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now(),childUid:role==='member'?document.getElementById('ichild').value:undefined};if(db.allowedDeleted)delete db.allowedDeleted[em];QB.save(db);render()};
+   let childUid=undefined;
+   if(role==='member'){const nm=document.getElementById('ichildname').value.trim();
+     if(!nm){alert('ERR-002: 子どもの名前を入力してください');return}
+     childUid=QB.createChild(db,nm)}
+   db.allowed[em]={role,familyId:u.familyId,invitedBy:u.uid,createdAt:Date.now(),childUid};if(db.allowedDeleted)delete db.allowedDeleted[em];QB.save(db);render()};
  function cancelHelp(cid,hid){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;
   const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='approved')return;
   const pts=h.approvedPoints||0;h.approvalStatus='rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
