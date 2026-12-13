@@ -139,3 +139,17 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 .qlist-item .qmeta{color:var(--muted);font-size:12px;margin-top:2px}
 .qlist-item .qbtns{display:flex;gap:6px}
 .qlist-item .qbtns .btn{padding:5px 12px;font-size:12px;flex:0 0 auto}
+/* チェックリスト全画面 */
+.cl-overlay{position:fixed;inset:0;background:#FFF7ED;z-index:200;display:flex;flex-direction:column;padding:16px;overflow-y:auto}
+.cl-head{display:flex;align-items:center;gap:10px}
+.cl-head h2{flex:1;font-size:24px;margin:0}
+.cl-progress{height:18px;background:#FDE68A;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.cl-progress i{display:block;height:100%;background:#F59E0B;transition:width .3s}
+.cl-remain{font-size:20px;font-weight:800;color:#B45309;text-align:center;margin-bottom:12px}
+.cl-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font-size:24px;font-weight:700;
+ padding:20px 16px;margin:8px 0;border-radius:16px;border:3px solid #FCA5A5;background:#FEF2F2;color:#7F1D1D;cursor:pointer}
+.cl-item .box{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:3px solid #EF4444;background:#fff;
+ display:flex;align-items:center;justify-content:center;font-size:30px;color:#16A34A}
+.cl-item.done{border-color:#D1D5DB;background:#F3F4F6;color:#9CA3AF;text-decoration:line-through}
+.cl-item.done .box{border-color:#16A34A;background:#DCFCE7}
+.cl-close{font-size:28px;background:none;border:none;cursor:pointer;padding:8px}

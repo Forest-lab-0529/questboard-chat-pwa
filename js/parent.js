@@ -18,7 +18,7 @@ if(u){let editingMonster=null,editingReward=null;
    const head=document.createElement('div');head.className='qhead';
    head.innerHTML=`<span class="qname">${QB_U.esc(q.title)}</span><span><b>${yen(q.points)}</b></span>`;
    const meta=document.createElement('div');meta.className='qmeta';
-   meta.textContent=`${typeLabel[q.questType]||q.questType}${q.scheduledTime?' ・ '+q.scheduledTime+'〜'+(q.scheduledEndTime||''):''}${q.questType==='weekly'?' ・ '+['日','月','火','水','木','金','土'].filter((_,i)=>(q.weekdays||[]).includes(i)).join('')+'曜':''}${q.commonId?(q.commonMode==='first'?' ・ 共通（先着）':' ・ 共通（全員）'):''}${q.isActive?'':' ・ 無効中'}`;
+   meta.textContent=`${typeLabel[q.questType]||q.questType}${q.scheduledTime?' ・ '+q.scheduledTime+'〜'+(q.scheduledEndTime||''):''}${q.questType==='weekly'?' ・ '+['日','月','火','水','木','金','土'].filter((_,i)=>(q.weekdays||[]).includes(i)).join('')+'曜':''}${q.commonId?(q.commonMode==='first'?' ・ 共通（先着）':' ・ 共通（全員）'):''}${(q.checklist&&q.checklist.length)?' ・ チェック'+q.checklist.length+'項目':''}${q.isActive?'':' ・ 無効中'}`;
    const btns=document.createElement('div');btns.className='qbtns';d.append(head,meta,btns);d._btns=btns;
    const b1=document.createElement('button');b1.className='btn sub';b1.textContent=q.isActive?'無効化':'有効化';b1.onclick=()=>{const d2=QB.load();d2.family.children[sel.value].quests.find(x=>x.id===q.id).isActive=!q.isActive;QB.save(d2);render()};
    const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('物理削除しますか？')){const d2=QB.load();const c2=d2.family.children[sel.value];c2.quests=c2.quests.filter(x=>x.id!==q.id);QB.save(d2);render()}};
@@ -92,13 +92,13 @@ if(u){let editingMonster=null,editingReward=null;
   if(start&&end&&end<=start){alert('ERR-002: 終了時刻は開始時刻より後にしてください');return}
   const weekdays=[...document.querySelectorAll('#qweek input:checked')].map(x=>parseInt(x.value));
   if(document.getElementById('qtype').value==='weekly'&&!weekdays.length){alert('ERR-002: 曜日を1つ以上チェックしてください');return}
-  const base={title:t,questType:document.getElementById('qtype').value,scheduledTime:start,scheduledEndTime:end,weekdays,targetDate:document.getElementById('qdate').value,points:p,isActive:true};
+  const base={title:t,questType:document.getElementById('qtype').value,scheduledTime:start,scheduledEndTime:end,weekdays,targetDate:document.getElementById('qdate').value,points:p,isActive:true,checklist:document.getElementById('qchecklist').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)};
   const db=QB.load();
   if(document.getElementById('qtarget').value==='all'){const commonId=QB.uid(),mode=document.getElementById('qmode').value;
     for(const ch of Object.values(db.family.children))ch.quests.push({id:QB.uid(),...base,commonId,commonMode:mode});
     QB_toast('子ども全員に共通クエストを追加しました（'+(mode==='first'?'先着':'全員')+'モード）');
   }else child(db).quests.push({id:QB.uid(),...base,commonId:null,commonMode:null});
-  QB.save(db);render()};
+  QB.save(db);document.getElementById('qchecklist').value='';render()};
  document.getElementById('bset').onclick=()=>{const db=QB.load();db.family.battleSettings.defeatBonusPoints=Math.min(5000,Math.max(0,toPt(parseFloat(document.getElementById('bonus').value)||0)));db.family.battleSettings.postDefeatExpBoostPercent=Math.min(300,Math.max(0,parseInt(document.getElementById('boost').value)||0));QB.save(db);QB_toast('保存しました')};
  document.getElementById('mcancel').onclick=()=>{editingMonster=null;document.getElementById('madd').textContent='モンスター追加';document.getElementById('mcancel').style.display='none'};
  document.getElementById('madd').onclick=()=>{const db=QB.load();const vals={name:document.getElementById('mname').value.trim().slice(0,30)||'モンスター',icon:document.getElementById('micon').value||'👾',maxHp:Math.min(10000,Math.max(50,parseInt(document.getElementById('mhp').value)||200)),sortOrder:parseInt(document.getElementById('morder').value)||99};

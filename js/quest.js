@@ -33,7 +33,8 @@ if(u){const U=QB_U;let dateStr=U.today();
   const locked=u.role==='member'&&!U.canChildEdit(dateStr);
   document.getElementById('locknote').textContent=locked?'🔒 子どもは当日と前日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
   const log=child.dailyLogs[dateStr]||{completedQuestIds:[]};
-  const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid)}));
+  const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid),
+   checkState:(log.checklistState||{})[q.id]||null}));
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.reviewedAt?new Date(h.reviewedAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
   const{placed,untimed}=U.layoutSchedule(items);
@@ -41,7 +42,12 @@ if(u){const U=QB_U;let dateStr=U.today();
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
    t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
-   if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');btn.textContent=it.done?'取消':'クリア！';btn.disabled=locked||!!it.takenBy;btn.onclick=()=>doToggle(it);row.appendChild(btn);d.appendChild(row)}return d};
+   if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');const hasList=it.checklist&&it.checklist.length;
+   if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
+     btn.textContent=it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length;
+     btn.onclick=()=>openChecklist(it);}
+   else{btn.textContent=it.done?'取消':'クリア！';btn.onclick=()=>doToggle(it);}
+   btn.disabled=locked||!!it.takenBy;row.appendChild(btn);d.appendChild(row)}return d};
   // 現在時刻に発生中のクエスト
   const nowBox=document.getElementById('nowquest');nowBox.replaceChildren();
   if(dateStr===U.today()){
@@ -77,6 +83,42 @@ if(u){const U=QB_U;let dateStr=U.today();
    card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
    const cw=parseInt(tl.dataset.cardW);card.style.left=(p.col*(cw+4)+2)+'px';card.style.width=cw+'px';
    tl.appendChild(card)});
+ }
+
+ function openChecklist(it){
+  const cid=QB.childIdFor(u);
+  let state=(it.checkState&&it.checkState.length===it.checklist.length)?it.checkState.slice()
+    :it.checklist.map(()=>!!it.done);
+  const ov=document.createElement('div');ov.className='cl-overlay';
+  const draw=()=>{
+    const doneN=state.filter(Boolean).length,total=it.checklist.length;
+    ov.replaceChildren();
+    const head=document.createElement('div');head.className='cl-head';
+    const h=document.createElement('h2');h.textContent='📋 '+it.title;head.appendChild(h);
+    const x=document.createElement('button');x.className='cl-close';x.textContent='✕';
+    x.onclick=()=>{ov.remove();render()};head.appendChild(x);ov.appendChild(head);
+    const bar=document.createElement('div');bar.className='cl-progress';
+    bar.innerHTML='<i style="width:'+Math.round(doneN/total*100)+'%"></i>';ov.appendChild(bar);
+    const rem=document.createElement('div');rem.className='cl-remain';
+    rem.textContent=doneN===total?'🎉 全部できた！':'あと '+(total-doneN)+' つ！（'+doneN+'/'+total+'）';
+    ov.appendChild(rem);
+    it.checklist.forEach((label,i)=>{
+      const b=document.createElement('button');b.className='cl-item'+(state[i]?' done':'');
+      const box=document.createElement('span');box.className='box';box.textContent=state[i]?'✓':'';
+      const tx=document.createElement('span');tx.textContent=label;
+      b.appendChild(box);b.appendChild(tx);
+      b.onclick=()=>{
+        state[i]=!state[i];
+        QB.setChecklist(cid,dateStr,it.id,state.slice());
+        const all=state.every(Boolean);
+        if(all&&!it.done){ov.remove();doToggle(it);return}
+        if(!all&&it.done){ov.remove();doToggle(it);return}
+        draw();
+      };
+      ov.appendChild(b);
+    });
+  };
+  draw();document.body.appendChild(ov);
  }
  function doToggle(it){try{const r=QB.toggleQuest(QB.childIdFor(u),dateStr,it.id,u);render();
    if(r.done){QB_S.play(r.defeated?'defeat':'hit');

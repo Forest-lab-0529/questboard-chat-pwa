@@ -142,7 +142,12 @@
   }
   log.updatedAt=Date.now();save(db);return result;
  }
+ function setChecklist(childUid,dateStr,questId,checked){
+  const db=load(),child=db.family.children[childUid];if(!child)return;
+  const log=child.dailyLogs[dateStr]||(child.dailyLogs[dateStr]={targetDate:dateStr,completedQuestIds:[],awardedPointsMap:{},awardedExpMap:{},bonusRateMap:{},comboCount:0,updatedAt:Date.now()});
+  log.checklistState=log.checklistState||{};log.checklistState[questId]=checked;log.updatedAt=Date.now();save(db);
+ }
  function commonClearedBy(db,dateStr,quest,selfUid){if(!quest.commonId||quest.commonMode!=='first')return null;
    for(const other of Object.values(db.family.children)){if(other.uid===selfUid)continue;const oq=other.quests.find(x=>x.commonId===quest.commonId);if(oq&&(other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))return other.displayName}return null}
- window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,resetData,createChild,switchJob};
+ window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,setChecklist,resetData,createChild,switchJob};
 })();
