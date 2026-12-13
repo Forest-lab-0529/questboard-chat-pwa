@@ -20,6 +20,13 @@
   fb={auth:authMod.getAuth(app),db:fsMod.getFirestore(app),authMod,fsMod};
   return fb;
  }
+ const mergeLocalUsers=remoteDb=>{
+   try{const local=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
+     for(const k of ['users','allowed']){remoteDb[k]=remoteDb[k]||{};
+       for(const[ek,ev]of Object.entries(local[k]||{}))if(!remoteDb[k][ek])remoteDb[k][ek]=ev;}
+   }catch(e){}
+   return remoteDb;
+ };
  window.QB_firebaseLogin=async function(email,password){
   const f=await init();if(!f)return{mode:'demo'};
   try{await f.authMod.signInWithEmailAndPassword(f.auth,email,password)}
@@ -44,7 +51,7 @@
   let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
   const local=localStorage.getItem('qb_db_v1');
   if(snap&&snap.exists()&&snap.data().db){
-    const remoteDb=snap.data().db;
+    const remoteDb=mergeLocalUsers(snap.data().db);
     const localDb=local?JSON.parse(local):null;
     if(localDb&&((localDb.family.dataResetAt||0)>(remoteDb.family.dataResetAt||0))){
       await f.fsMod.setDoc(ref,{db:localDb,updatedAt:Date.now(),updatedBy:clientId});
@@ -63,8 +70,8 @@
     if(d.updatedBy===clientId)return;
     const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
     if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
-    const remote=JSON.stringify(d.db);
-    if(!sameDb(localStorage.getItem('qb_db_v1'),d.db)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
+    const remote=JSON.stringify(mergeLocalUsers(d.db));
+    if(!sameDb(localStorage.getItem('qb_db_v1'),JSON.parse(remote))){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
   const origSave=window.QB.save;
