@@ -48,18 +48,26 @@
  }
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.family){let dirty=false;
       if(!d.family.pointRateV2){d.family.pointPerYen=10;d.family.pointRateV2=true;dirty=true}
-      if(d.family.dataResetV!==3){
+      if(d.family.dataResetV===2){
         resetData(d);d.family.children={};
         d.allowedDeleted=d.allowedDeleted||{};
         for(const[em,v]of Object.entries(d.allowed)){
           if(!(v.role==='admin'&&v.createdAt)){delete d.allowed[em];d.allowedDeleted[em]=Date.now()}
         }
         d.family.dataResetV=3;dirty=true}
+      if(!d.family.dataResetV){d.family.dataResetV=3;dirty=true}
       if(dirty)save(d);return d}}catch(e){}const d=seed();save(d);return d}
  function save(db){localStorage.setItem(KEY,JSON.stringify(db))}
  function session(){try{return JSON.parse(localStorage.getItem(SES))}catch(e){return null}}
- function login(email,password){email=(email||'').trim().toLowerCase();const db=load();const allow=db.allowed[email];
-   if(!allow)throw new Error('ERR-001: 招待されていないメールアドレスです。家族の管理者にお問い合わせください');
+ function login(email,password){email=(email||'').trim().toLowerCase();const db=load();let allow=db.allowed[email];
+   if(!allow){
+     const hasAdmin=Object.values(db.allowed).some(v=>v.role==='admin');
+     if(hasAdmin)throw new Error('ERR-001: 招待されていないメールアドレスです。家族の管理者にお問い合わせください');
+     allow={role:'admin',familyId:'family-demo',createdAt:Date.now()};
+     db.allowed[email]=allow;
+     if(db.allowedDeleted)delete db.allowedDeleted[email];
+     save(db);
+   }
    let user=Object.values(db.users).find(u=>u.email===email);
    if(!user){ // 招待されたメールは初回ログイン時にユーザー登録する
      user={uid:allow.childUid||uid(),email,displayName:email.split('@')[0],avatarColor:'#3B82F6',photoURL:'',role:allow.role,familyId:allow.familyId};
