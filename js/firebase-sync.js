@@ -5,6 +5,8 @@
 (function(){
  const clientId='c-'+Math.random().toString(36).slice(2,10);
  let fb=null,writeTimer=null,lastSynced='';
+ const reloadOnce=()=>{const now=Date.now();const last=parseInt(sessionStorage.getItem('qb_last_reload')||'0');
+   if(now-last<10000)return;sessionStorage.setItem('qb_last_reload',String(now));location.reload()};
  const stable=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);
    if(Array.isArray(o))return '['+o.map(stable).join(',')+']';
    return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}'};
@@ -63,7 +65,9 @@
   let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
   const local=localStorage.getItem('qb_db_v1');
   if(snap&&snap.exists()&&snap.data().db){
+    const remoteBefore=JSON.stringify(snap.data().db);
     const remoteDb=mergeLocalUsers(snap.data().db);
+    const mergeChanged=!sameDb(remoteBefore,remoteDb);
     const localDb=local?JSON.parse(local):null;
     if(localDb&&((localDb.family.dataResetAt||0)>(remoteDb.family.dataResetAt||0))){
       await f.fsMod.setDoc(ref,{db:localDb,updatedAt:Date.now(),updatedBy:clientId});
@@ -71,9 +75,8 @@
     }else{
     const remote=JSON.stringify(remoteDb);
     if(!sameDb(local,remoteDb)){localStorage.setItem('qb_db_v1',remote);lastSynced=remote;
-      // ローカル側にだけある招待/ユーザーをマージした場合はクラウドへも反映する
-      f.fsMod.setDoc(ref,{db:remoteDb,updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{});
-      if(!location.pathname.endsWith('index.html'))location.reload();}
+      if(mergeChanged)f.fsMod.setDoc(ref,{db:remoteDb,updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{});
+      if(!location.pathname.endsWith('index.html'))reloadOnce();}
     }
   }else if(local){
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
@@ -87,7 +90,7 @@
     const remote=JSON.stringify(mergeLocalUsers(d.db));
     if(!sameDb(localStorage.getItem('qb_db_v1'),JSON.parse(remote))){
       try{if(window.QB_notifyCheck)await Promise.race([QB_notifyCheck(JSON.parse(localStorage.getItem('qb_db_v1')||'null'),JSON.parse(remote)),new Promise(r=>setTimeout(r,2000))])}catch(e){} // 通知表示が終わる前にreloadで消えないよう待つ（最大2秒）
-      localStorage.setItem('qb_db_v1',remote);lastSynced=remote;location.reload()}
+      localStorage.setItem('qb_db_v1',remote);lastSynced=remote;reloadOnce()}
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
   const origSave=window.QB.save;
