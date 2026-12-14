@@ -29,6 +29,6 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
    };
    renderJobs();
  }
- const lo=document.getElementById('logout');if(lo)lo.onclick=()=>{QB.logout();location.href='index.html'};
+ const lo=document.getElementById('logout');if(lo)lo.onclick=async()=>{QB.logout();if(window.QB_firebaseLogout)await QB_firebaseLogout();location.href='index.html'};
  const nt=document.getElementById('notify');if(nt)nt.onclick=async()=>{const ns=document.getElementById('nstat');if(!('Notification' in window)){ns.textContent='ERR-005: このブラウザは通知非対応です。ホーム画面に追加すると受け取れる場合があります';return}const r=await Notification.requestPermission();ns.textContent='通知: '+r};
 }

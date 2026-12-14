@@ -51,6 +51,7 @@
    }catch(e){}
    return remoteDb;
  };
+ window.QB_firebaseLogout=async function(){try{const f=await init();if(f)await f.authMod.signOut(f.auth)}catch(e){}};
  window.QB_firebaseLogin=async function(email,password){
   const f=await init();if(!f)return{mode:'demo'};
   try{await f.authMod.signInWithEmailAndPassword(f.auth,email,password)}

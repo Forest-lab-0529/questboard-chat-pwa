@@ -96,7 +96,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
          entry.role='admin'; // childUidは保持し、memberに戻したとき同じ子に紐付く
        }
        const usr=Object.values(d2.users).find(x=>x.email===em);
-       if(usr){usr.role=entry.role;if(entry.role==='member'&&d2.family.children[entry.childUid])usr.displayName=d2.family.children[entry.childUid].displayName}
+       if(usr){usr.role=entry.role}
        QB.save(d2);QB_toast(em+' の権限を '+entry.role+' に変更しました');render()};
      d.appendChild(br);
      const bd=document.createElement('button');bd.className='btn danger';bd.textContent='削除';
