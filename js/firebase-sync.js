@@ -4,7 +4,7 @@
    Authプロバイダが未有効化の場合はデモ動作にフォールバックする。 */
 (function(){
  const clientId='c-'+Math.random().toString(36).slice(2,10);
- let fb=null,writeTimer=null,lastSynced='';
+ let fb=null,writeTimer=null,lastSynced='',pendingUpload=false;
  const reloadOnce=()=>{const now=Date.now();const last=parseInt(sessionStorage.getItem('qb_last_reload')||'0');
    if(now-last<10000)return;sessionStorage.setItem('qb_last_reload',String(now));location.reload()};
  const stable=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);
@@ -89,13 +89,14 @@
       if(mergeChanged)f.fsMod.setDoc(ref,{db:remoteDb,updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{});
       if(!location.pathname.endsWith('index.html'))reloadOnce();}
     }
-  }else if(local){
+  }else if(local&&!localStorage.getItem('qb_db_corrupt')){
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
     lastSynced=local;
   }
   f.fsMod.onSnapshot(ref,async s=>{
     if(!s.exists())return;const d=s.data();
     if(d.updatedBy===clientId)return;
+    if(pendingUpload)return; // 未送信の変更を他端末の受信で消さない
     const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
     if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
     const remote=JSON.stringify(mergeLocalUsers(d.db));
@@ -105,11 +106,12 @@
   });
   // QB.save をラップしてFirestoreへ遅延書き込み
   const origSave=window.QB.save;
-  window.QB.save=function(db){origSave(db);
+  window.QB.save=function(db){origSave(db);pendingUpload=true;
     clearTimeout(writeTimer);
-    writeTimer=setTimeout(()=>{const cur=localStorage.getItem('qb_db_v1');
-      if(cur&&!sameDb(cur,lastSynced||'{}')){lastSynced=cur;
-        f.fsMod.setDoc(ref,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId}).catch(()=>{})}},800)};
+    writeTimer=setTimeout(async()=>{const cur=localStorage.getItem('qb_db_v1');
+      try{if(cur&&!sameDb(cur,lastSynced||'{}')){lastSynced=cur;
+        await f.fsMod.setDoc(ref,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId})}}
+      catch(e){}pendingUpload=false},200)};
  }
  // ログイン済みセッションがあればページ表示時に同期を開始
  if(window.QB&&window.QB.me()){

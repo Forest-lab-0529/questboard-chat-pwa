@@ -4,7 +4,7 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
  function markRead(){clearTimeout(readTimer);readTimer=setTimeout(()=>localStorage.setItem(readKey,Date.now()),3000)} // 既読は端末内のみ（全体保存しない）
  function flushRead(){localStorage.setItem(readKey,Date.now())}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushRead()});window.addEventListener('beforeunload',flushRead);
- function render(){const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);if(!r||!r.memberIds.includes(u.uid)){alert('ERR-003');location.href='rooms.html';return}
+ function render(){const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);if(!r){alert('ERR-003');location.href='rooms.html';return}
   const box=document.getElementById('msgs');box.replaceChildren();
   const hm=ts=>{const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
   r.messages.slice(-20).forEach(m=>{const mine=m.senderId===u.uid;const d=document.createElement('div');d.className='msg'+(mine?' me':'');
