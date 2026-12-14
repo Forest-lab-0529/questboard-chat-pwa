@@ -50,7 +50,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid),
    checkState:(log.checklistState||{})[q.id]||null}));
   // 承認済みお手伝いも表示
-  for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.reviewedAt?new Date(h.reviewedAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
+  for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.createdAt?new Date(h.createdAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints})}
   const{placed,untimed}=U.layoutSchedule(items);
   const qcard=(it,inTimeline)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
@@ -60,7 +60,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=71" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=72" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}

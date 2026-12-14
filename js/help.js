@@ -1,4 +1,7 @@
 const u=QB.guard(false);if(u){const U=QB_U;document.getElementById('date').value=U.today();
+ // 実施時刻は10分前を自動セット
+ {const d=new Date(Date.now()-10*60000);
+  document.getElementById('time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
  function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
   const sorted=[...child.helpRequests].sort((a,b)=>b.createdAt-a.createdAt);
   const mk=(h)=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;return c};
