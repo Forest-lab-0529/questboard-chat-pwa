@@ -11,6 +11,8 @@
 <label>追加先</label><select id="qtarget"><option value="one">タイトルバーで選択中の子どもだけ</option><option value="all">子ども全員に一斉追加（共通クエスト）</option></select>
 <div id="qmodewrap" style="display:none"><label>共通クエストのモード</label><select id="qmode"><option value="first">先着モード（最初にクリアした1人だけ。ほかの子はクリアできない）</option><option value="each">全員モード（それぞれ全員がクリアできる）</option></select></div>
 <button class="btn" id="qadd">クエスト追加</button><button class="btn sub" id="qcancel" style="display:none">編集をやめる</button><div id="qlist"></div></div>
+<div class="card" id="orders-card"><h2>🧾 ご褒美の交換・差し戻し</h2><div id="olist"></div></div>
+<div class="card" id="help-card"><h2>🤝 お手伝い承認</h2><div id="hlist"></div><details class="history"><summary>✅ 承認済み（直近10件・取消可）</summary><div id="approvedlist"></div></details></div>
 <div class="card"><h2>👹 モンスター討伐管理</h2>
 <p class="muted">半月ごと（1〜14日／15日〜月末）に兄妹共通のモンスターが出現します。ここでは「討伐したときのご褒美」と「出現するモンスター」を調整できます。</p>
 <h3 class="subsec">🏆 討伐ボーナス設定</h3>
@@ -28,11 +30,9 @@
 <button class="btn" id="radd">ご褒美追加</button> <button class="btn sub" id="rcancel" style="display:none">編集をやめる</button>
 <h3 class="subsec">📋 登録済みご褒美（編集可）</h3><div id="rlist"></div></div>
 <div class="card"><h2>💰 ポイント手動調整</h2><p class="muted">※残高そのものを書き換えるのではなく、現在の残高に<b>増減分</b>を足し引きします。例: 「50」と入れると50pt追加、「-30」と入れると30pt減らします。</p><label>増減ポイント（pt）</label><input id="adj" type="number" placeholder="例: 50 / -30" step="1"><button class="btn" id="adjbtn">増減を反映する</button></div>
-<div class="card" id="orders-card"><h2>🧾 ご褒美の交換・差し戻し</h2><div id="olist"></div></div>
-<div class="card" id="help-card"><h2>🤝 お手伝い承認</h2><div id="hlist"></div><details class="history"><summary>✅ 承認済み（直近10件・取消可）</summary><div id="approvedlist"></div></details></div>
 <div class="card"><h2>💱 ポイント単価設定</h2><p class="muted">親管理画面では金額（円）で表示・入力し、子どもの画面ではポイントで表示します。換算レートを変更できます。</p><label>1円 = 何ポイント？</label><input id="rate" type="number" step="0.01" min="0.01"><button class="btn" id="ratesave">単価を保存</button></div>
 <div class="card"><h2>🧹 データ初期化</h2><p class="muted">ポイント・経験値・達成履歴・お手伝い・交換申請・モンスター進捗・チャットをリセットします。招待リストと子どもプロフィール、クエスト、ご褒美は残ります。</p><button class="btn danger" id="resetbtn" style="font-size:11px;padding:4px 8px;opacity:.7">データを初期化する</button></div>
 <div class="card"><h2>💬 チャットルーム作成</h2><label>ルーム名（1〜30文字）</label><input id="roomname" maxlength="30"><button class="btn" id="roomadd">ルームを作成</button></div>
 <div class="card"><h2>✉️ 招待メール管理</h2><label>メール</label><input id="iemail" type="email"><label>ロール</label><select id="irole"><option value="member">子ども(member)</option><option value="admin">親(admin)</option></select><label>子どもの名前（memberの場合・新規作成されます）</label><input id="ichildname" placeholder="例: 小学4年生">
 <button class="btn" id="iadd">招待を追加</button><div id="ilist"></div></div>
-<script src="js/firebase-config.js?v=80"></script><script src="js/constants.js?v=80"></script><script src="js/utils.js?v=80"></script><script src="js/sound.js?v=80"></script><script src="js/store.js?v=80"></script><script src="js/firebase-sync.js?v=80"></script><script src="js/notify.js?v=80"></script><script src="js/chrome.js?v=80"></script><script src="js/parent.js?v=80"></script></main></body></html>
+<script src="js/firebase-config.js?v=81"></script><script src="js/constants.js?v=81"></script><script src="js/utils.js?v=81"></script><script src="js/sound.js?v=81"></script><script src="js/store.js?v=81"></script><script src="js/firebase-sync.js?v=81"></script><script src="js/notify.js?v=81"></script><script src="js/chrome.js?v=81"></script><script src="js/parent.js?v=81"></script></main></body></html>
