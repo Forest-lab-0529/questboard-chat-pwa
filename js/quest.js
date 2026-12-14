@@ -61,11 +61,14 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=82" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=83" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}
-   btn.disabled=locked||!!it.takenBy;row.appendChild(btn);d.appendChild(row)}return d};
+   btn.disabled=locked||!!it.takenBy;row.appendChild(btn);d.appendChild(row)}
+   d.style.cursor='pointer';
+   d.onclick=e=>{if(e.target.closest('button'))return;openDetail(it)}; // カードタップで詳細
+   return d};
   // 現在時刻に発生中のクエスト
   const nowBox=document.getElementById('nowquest');nowBox.replaceChildren();
   if(dateStr===U.today()){
@@ -105,6 +108,28 @@ if(u){const U=QB_U;let dateStr=U.today();
    card.style.height=Math.max(46,(e-s)/60*HOUR_PX-2)+'px';
    const cw=parseInt(tl.dataset.cardW);card.style.left=(p.col*(cw+4)+2)+'px';card.style.width=cw+'px';
    tl.appendChild(card)});
+ }
+
+ function openDetail(it){
+  const ov=document.createElement('div');ov.className='cl-overlay';
+  ov.style.cssText='display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px';
+  const box=document.createElement('div');
+  box.style.cssText='background:#fff;color:#111;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:85vh;overflow:auto';
+  const typeLabel={daily:'毎日',weekly:'曜日指定',adhoc:'突発'}[it.questType]||'';
+  const rows=[
+   ['⏰ 時間',it.scheduledTime?(it.scheduledTime+(it.scheduledEndTime?' 〜 '+it.scheduledEndTime:'')):'時間未定'],
+   ['🪙 報酬',it.points+' pt'],
+   ['📌 種別',(it.help?'お手伝い':typeLabel)+(it.commonId?(it.commonMode==='first'?'・共通（先着）':'・共通（全員）'):'')],
+   ['✅ 状態',it.takenBy?it.takenBy+' がクリア済み':it.done?'クリア済み':'まだ'],
+  ];
+  if(it.checklist&&it.checklist.length)rows.push(['📋 チェック項目',it.checklist.map((c,i)=>((it.checkState&&it.checkState[i])?'✅ ':'⬜ ')+c).join('\n')]);
+  const h=document.createElement('h2');h.textContent=it.title;h.style.marginTop='0';box.appendChild(h);
+  for(const[k,v]of rows){const p=document.createElement('p');p.style.cssText='margin:10px 0;white-space:pre-line';
+    const b=document.createElement('b');b.textContent=k+'：';p.appendChild(b);p.appendChild(document.createTextNode(v));box.appendChild(p)}
+  const close=document.createElement('button');close.className='btn';close.textContent='とじる';
+  close.style.cssText='width:100%;margin-top:12px';close.onclick=()=>ov.remove();box.appendChild(close);
+  ov.appendChild(box);ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  document.body.appendChild(ov);
  }
 
  function openChecklist(it){
