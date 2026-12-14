@@ -2,12 +2,17 @@
  // ヘルパーは最初に定義する（他画面のスクリプトもこれに依存する）
  window.QB_toast=function(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)};
  window.QB_avatar=function(user,size){const d=document.createElement('div');d.className='avatar';d.style.background=user.avatarColor||'#888';d.style.width=d.style.height=(size||64)+'px';if(user.photoURL){const img=document.createElement('img');img.src=user.photoURL;d.appendChild(img)}else d.textContent=(user.displayName||'?').slice(0,1);return d};
+ window.QB_name=function(user,db){if(!user)return'';db=db||window.QB.load();
+   const allow=db.allowed[user.email];
+   if(allow&&allow.childUid&&db.family.children[allow.childUid])return db.family.children[allow.childUid].displayName;
+   if(db.family.children[user.uid])return db.family.children[user.uid].displayName;
+   return user.displayName||''};
  const page=document.body.dataset.page;
  if(page==='index.html')return; // ログイン前はナビ・代行・アイコンを出さない
  const u=window.QB.me();if(!u)return;
  // タイトルバー: ログイン者アイコン＋名前、親は代行対象プルダウン
  const lu=document.getElementById('loginuser');
- if(lu){lu.title=u.displayName;lu.appendChild(window.QB_avatar(u,30))}
+ if(lu){const nm=window.QB_name(u);lu.title=nm;lu.appendChild(window.QB_avatar({...u,displayName:nm},30))}
  const ts=document.getElementById('targetsel');
  if(ts&&u.role==='admin'){const db=window.QB.load();const sel=document.createElement('select');sel.title='代行対象の子ども';
    for(const c of Object.values(db.family.children)){const o=document.createElement('option');o.value=c.uid;o.textContent='代行: '+c.displayName;if(c.uid===window.QB.childIdFor(u))o.selected=true;sel.appendChild(o)}

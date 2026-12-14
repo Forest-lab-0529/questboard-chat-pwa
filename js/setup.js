@@ -1,5 +1,5 @@
 const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
- document.getElementById('name').value=me.displayName||'';const col=document.getElementById('color');if(col)col.value=me.avatarColor||'#3B82F6';
+ document.getElementById('name').value=(window.QB_name?QB_name(me,db):me.displayName)||'';const col=document.getElementById('color');if(col)col.value=me.avatarColor||'#3B82F6';
  const cur=document.getElementById('cur');if(cur)cur.appendChild(QB_avatar(me,72));
  let photoData=me.photoURL||'';
  const photo=document.getElementById('photo');

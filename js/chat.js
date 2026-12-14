@@ -10,7 +10,7 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
   r.messages.slice(-20).forEach(m=>{const mine=m.senderId===u.uid;const d=document.createElement('div');d.className='msg'+(mine?' me':'');
    if(!mine)d.appendChild(QB_avatar(db.users[m.senderId]||{displayName:m.senderName,avatarColor:m.senderColor,photoURL:m.senderPhotoURL},32));
    const wrap=document.createElement('div');const b=document.createElement('div');b.className='bubble';b.textContent=(m.content||'').trim();
-   const n=document.createElement('div');n.className='meta';n.textContent=mine?hm(m.createdAt):m.senderName+' '+hm(m.createdAt);
+   const n=document.createElement('div');n.className='meta';n.textContent=mine?hm(m.createdAt):(window.QB_name(db.users[m.senderId],db)||m.senderName)+' '+hm(m.createdAt);
    wrap.append(b,n);d.appendChild(wrap);box.appendChild(d)});
   box.scrollTop=box.scrollHeight;markRead()}
  const textEl=document.getElementById('text');

@@ -1,3 +1,4 @@
+QB.logout();if(window.QB_firebaseLogout)QB_firebaseLogout(); // ログイン画面では前回セッションを破棄
 document.getElementById('login').onclick=async()=>{
  const e=document.getElementById('email').value.trim(),p=document.getElementById('pw').value,err=document.getElementById('err');
  err.textContent='';
