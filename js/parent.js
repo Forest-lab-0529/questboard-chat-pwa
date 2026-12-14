@@ -153,7 +153,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
   if(editingReward){Object.assign(ch.rewards.find(x=>x.id===editingReward),vals);editingReward=null;document.getElementById('radd').textContent='ご褒美追加';document.getElementById('rcancel').style.display='none';QB_toast(`${ch.displayName} のご褒美を更新しました`)}
   else{ch.rewards.push({id:QB.uid(),isActive:true,createdAt:Date.now(),...vals});QB_toast(`${ch.displayName} のショップに「${title}」を追加しました`)}
   QB.save(db);document.getElementById('rtitle').value='';render()};
- document.getElementById('adjbtn').onclick=()=>{const v=toPt(parseFloat(document.getElementById('adj').value)||0);if(!v||v<-1000||v>1000){alert('ERR-002: 増減金額を円で入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
+ document.getElementById('adjbtn').onclick=()=>{const v=Math.round(parseFloat(document.getElementById('adj').value)||0);if(!v||v<-100000||v>100000){alert('ERR-002: 増減ポイントをptで入力してください');return}const db=QB.load(),ch=child(db);ch.currentPoints=Math.max(0,ch.currentPoints+v);QB.ledger(ch,'manual','親による手動調整',v,0);QB.save(db);render()};
  document.getElementById('iadd').onclick=()=>{const em=document.getElementById('iemail').value.trim().toLowerCase();if(!em)return;const db=QB.load();if(db.allowed[em]){alert('ERR-002: 重複メールです');return}const role=document.getElementById('irole').value;
    let childUid=undefined;
    if(role==='member'){const nm=document.getElementById('ichildname').value.trim();
