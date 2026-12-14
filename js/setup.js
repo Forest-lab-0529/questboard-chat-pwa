@@ -16,6 +16,8 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
      jobbox.replaceChildren();
      if(!ch){jobbox.innerHTML='<p class="muted">子どものプロフィールがありません</p>';return}
      const cur=ch.currentJob||'adventurer';
+     const proxy=u.role==='admin'; // 代行時はジョブ（称号）を変更できない
+     if(proxy){const n=document.createElement('p');n.className='muted';n.textContent='※代行中はジョブを変更できません';jobbox.appendChild(n)}
      for(const[key,job]of Object.entries(QB_U.JOBS)){
        const exp=(key===cur)?ch.totalExp:((ch.jobExp||{})[key]||0);
        const lv=QB_U.levelOf(exp,key);
@@ -23,7 +25,8 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
        b.className='btn '+(key===cur?'':'sub');
        b.style.cssText='width:100%;margin:4px 0;text-align:left';
        b.textContent=job.icon+' '+job.label+'　Lv.'+lv.level+' '+lv.title+'（EXP '+exp+'）'+(key===cur?'　← いまのジョブ':'');
-       b.onclick=()=>{QB.switchJob(cid,key);QB_toast(job.label+'に切り替えました');renderJobs()};
+       b.disabled=proxy;if(proxy)b.style.opacity='.55';
+       b.onclick=()=>{if(proxy)return;QB.switchJob(cid,key);QB_toast(job.label+'に切り替えました');renderJobs()};
        jobbox.appendChild(b);
      }
    };
