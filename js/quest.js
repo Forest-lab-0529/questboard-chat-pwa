@@ -49,7 +49,12 @@ if(u){const U=QB_U;let dateStr=U.today();
   document.getElementById('locknote').textContent=locked?'🔒 子どもは昨日・今日・明日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
   const log=child.dailyLogs[dateStr]||{completedQuestIds:[]};
   const items=questsFor(db,child).map(q=>({...q,done:log.completedQuestIds.includes(q.id),takenBy:log.completedQuestIds.includes(q.id)?null:QB.commonClearedBy(db,dateStr,q,cid),
-   checkState:(log.checklistState||{})[q.id]||null,completedAt:(log.completedAtMap||{})[q.id]||null}));
+   checkState:(log.checklistState||{})[q.id]||null,completedAt:(log.completedAtMap||{})[q.id]||null,
+   takenAt:(()=>{if(!q.commonId||q.commonMode!=='first')return null;
+     for(const o of Object.values(db.family.children)){if(o.uid===cid)continue;
+       const oq=o.quests.find(x=>x.commonId===q.commonId);if(!oq)continue;
+       const ol=o.dailyLogs[dateStr];if(ol&&ol.completedQuestIds.includes(oq.id))return (ol.completedAtMap||{})[oq.id]||null}
+     return null})()}));
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.createdAt?new Date(h.createdAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints,appliedAt:h.createdAt||null,approvedAt:h.reviewedAt||null})}
   const{placed,untimed}=U.layoutSchedule(items);
@@ -61,7 +66,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=85" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=86" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}
@@ -125,16 +130,17 @@ if(u){const U=QB_U;let dateStr=U.today();
   const fmtTs=ts=>{if(!ts)return'記録なし';const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   if(it.help){rows.push(['📝 申請日時',fmtTs(it.appliedAt)]);rows.push(['✅ 承認日時',fmtTs(it.approvedAt)])}
   else if(it.done)rows.push(['🕐 実行済み日時',fmtTs(it.completedAt)]);
+  else if(it.takenBy)rows.push(['🕐 実行済み日時',fmtTs(it.takenAt)]);
   if(it.checklist&&it.checklist.length)rows.push(['📋 チェック項目',it.checklist.map((c,i)=>((it.checkState&&it.checkState[i])?'✅ ':'⬜ ')+c).join('\n')]);
   const h=document.createElement('h2');h.textContent=it.title;h.style.marginTop='0';box.appendChild(h);
   for(const[k,v]of rows){const p=document.createElement('p');p.style.cssText='margin:10px 0;white-space:pre-line';
     const b=document.createElement('b');b.textContent=k+'：';p.appendChild(b);p.appendChild(document.createTextNode(v));box.appendChild(p)}
   if(!it.help&&!it.takenBy){
     const act=document.createElement('button');act.className='btn';
-    act.textContent=it.done?'実行済みを取り消す':(it.checklist&&it.checklist.length?'チェックリストを開く':'実行済みにする');
+    act.textContent=(it.checklist&&it.checklist.length)?(it.done?'チェックリストを見直す':'チェックリストを開く'):(it.done?'実行済みを取り消す':'実行済みにする');
     act.style.cssText='width:100%;margin-top:12px';
     act.disabled=(u.role==='member'&&!U.canChildEdit(dateStr));
-    act.onclick=()=>{ov.remove();if(!it.done&&it.checklist&&it.checklist.length)openChecklist(it);else doToggle(it)};
+    act.onclick=()=>{ov.remove();if(it.checklist&&it.checklist.length)openChecklist(it);else doToggle(it)};
     box.appendChild(act);
   }
   const close=document.createElement('button');close.className='btn sub';close.textContent='とじる';
