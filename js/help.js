@@ -1,6 +1,6 @@
-const u=QB.guard(false);if(u){const U=QB_U;document.getElementById('date').value=U.today();
- // 実施時刻は10分前を自動セット
+const u=QB.guard(false);if(u){const U=QB_U;// 実施日時は10分前を自動セット（深夜0時台でも日付と時刻がずれない）
  {const d=new Date(Date.now()-10*60000);
+  document.getElementById('date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   document.getElementById('time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
  function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
   const sorted=[...child.helpRequests].sort((a,b)=>b.createdAt-a.createdAt);

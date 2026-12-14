@@ -2,7 +2,7 @@ const u=QB.guard(false);if(u){const costPt=(db,r)=>r.costYen!=null?Math.round(r.
 function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
  document.getElementById('bal').textContent=`🪙 ${child.displayName}: ${child.currentPoints} pt`;
  const rw=document.getElementById('rewards');rw.replaceChildren();
- child.rewards.filter(r=>r.isActive).forEach(r=>{const pt=costPt(db,r);const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${r.icon} ${QB_U.esc(r.title)}</b> — ${pt.toLocaleString()}pt `;const b=document.createElement('button');b.className='btn';b.textContent='購入する';b.style.cssText='float:right';b.disabled=child.currentPoints<pt;b.onclick=()=>buy(r.id);c.appendChild(b);rw.appendChild(c)});
+ child.rewards.filter(r=>r.isActive).forEach(r=>{const pt=costPt(db,r);const c=document.createElement('div');c.className='card';c.style.cssText='display:flex;align-items:center;gap:8px';c.innerHTML=`<span style="flex:1"><b>${r.icon} ${QB_U.esc(r.title)}</b> — ${pt.toLocaleString()}pt</span>`;const b=document.createElement('button');b.className='btn';b.textContent='購入する';b.disabled=child.currentPoints<pt;b.onclick=()=>buy(r.id);c.appendChild(b);rw.appendChild(c)});
  const od=document.getElementById('orders');od.replaceChildren();if(!child.rewardOrders.some(o=>o.status==='pending'))od.innerHTML='<p class="muted">申請中の交換はありません</p>';
  child.rewardOrders.filter(o=>o.status==='pending').forEach(o=>{const c=document.createElement('div');c.className='card';c.textContent=`${o.rewardIcon} ${o.rewardTitle}（${o.costPoints}pt）: ${{pending:'未交換',redeemed:'交換済み',returned:'差し戻し'}[o.status]}${o.handledByName?' / 対応: '+o.handledByName:''}`;od.appendChild(c)});
  const lg=document.getElementById('ledgers');lg.replaceChildren();
