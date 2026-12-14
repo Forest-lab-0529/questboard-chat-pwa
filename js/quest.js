@@ -61,7 +61,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=84" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=85" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}
@@ -133,7 +133,7 @@ if(u){const U=QB_U;let dateStr=U.today();
     const act=document.createElement('button');act.className='btn';
     act.textContent=it.done?'実行済みを取り消す':(it.checklist&&it.checklist.length?'チェックリストを開く':'実行済みにする');
     act.style.cssText='width:100%;margin-top:12px';
-    act.disabled=locked;
+    act.disabled=(u.role==='member'&&!U.canChildEdit(dateStr));
     act.onclick=()=>{ov.remove();if(!it.done&&it.checklist&&it.checklist.length)openChecklist(it);else doToggle(it)};
     box.appendChild(act);
   }
