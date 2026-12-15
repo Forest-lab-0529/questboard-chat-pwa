@@ -4,13 +4,36 @@
    Authプロバイダが未有効化の場合はデモ動作にフォールバックする。 */
 (function(){
  const clientId='c-'+Math.random().toString(36).slice(2,10);
- let fb=null,writeTimer=null,lastSynced='',pendingUpload=false;
+ let fb=null,writeTimer=null,lastSynced='',pendingUpload=false,syncF=null,syncRef=null,syncReady=null;
  const reloadOnce=()=>{const now=Date.now();const last=parseInt(sessionStorage.getItem('qb_last_reload')||'0');
    if(now-last<10000)return;sessionStorage.setItem('qb_last_reload',String(now));location.reload()};
  const stable=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);
    if(Array.isArray(o))return '['+o.map(stable).join(',')+']';
    return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}'};
  const sameDb=(a,b)=>{try{return stable(JSON.parse(a))===stable(typeof b==='string'?JSON.parse(b):b)}catch(e){return false}};
+
+ // 保存は同期準備前から捕捉し、未送信印を残す。アップロードは0.2秒遅延でまとめる
+ const origSave0=window.QB?window.QB.save:null;
+ async function uploadNow(){
+   if(!syncF||!syncRef)return false;
+   const cur=localStorage.getItem('qb_db_v1');
+   if(!cur||localStorage.getItem('qb_db_corrupt'))return false;
+   if(sameDb(cur,lastSynced||'{}')){localStorage.removeItem('qb_dirty');pendingUpload=false;return true}
+   pendingUpload=true;
+   try{await syncF.fsMod.setDoc(syncRef,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId});
+     lastSynced=cur;localStorage.removeItem('qb_dirty');pendingUpload=false;return true}
+   catch(e){pendingUpload=false;return false} // 失敗時は印を残して次回送り直す
+ }
+ function scheduleUpload(){clearTimeout(writeTimer);writeTimer=setTimeout(uploadNow,200)}
+ if(origSave0)window.QB.save=function(db){origSave0(db);localStorage.setItem('qb_dirty','1');pendingUpload=true;scheduleUpload()};
+ // 画面遷移前に未送信分を送り切る（遷移側がこれを待つ）
+ window.QB_flushUpload=async function(){
+   clearTimeout(writeTimer);
+   if(!localStorage.getItem('qb_dirty'))return true;
+   if(syncReady)try{await syncReady}catch(e){}
+   return uploadNow();
+ };
+ window.addEventListener('pagehide',()=>{if(localStorage.getItem('qb_dirty'))uploadNow()});
 
  async function init(){
   if(window.QB_DEMO_MODE||!window.QB_FIREBASE_CONFIG||window.QB_FIREBASE_CONFIG.apiKey==='YOUR_API_KEY')return null;
@@ -72,7 +95,11 @@
   return cred.user.email;
  };
  async function startSync(f){
-  const ref=f.fsMod.doc(f.db,'questboard_family','main');
+  const ref=f.fsMod.doc(f.db,'questboard_family','main');syncF=f;syncRef=ref;
+  if(localStorage.getItem('qb_dirty')&&localStorage.getItem('qb_db_v1')&&!localStorage.getItem('qb_db_corrupt')){
+    // 未送信の変更をクラウドの古いデータで上書きしない。先にアップロードする
+    if(await uploadNow()){attachSnapshot(f,ref);return}
+  }
   let snap=null;try{snap=await f.fsMod.getDoc(ref)}catch(e){snap=null}
   const local=localStorage.getItem('qb_db_v1');
   if(snap&&snap.exists()&&snap.data().db){
@@ -93,10 +120,13 @@
     await f.fsMod.setDoc(ref,{db:JSON.parse(local),updatedAt:Date.now(),updatedBy:clientId});
     lastSynced=local;
   }
+  attachSnapshot(f,ref);
+ }
+ function attachSnapshot(f,ref){
   f.fsMod.onSnapshot(ref,async s=>{
     if(!s.exists())return;const d=s.data();
     if(d.updatedBy===clientId)return;
-    if(pendingUpload)return; // 未送信の変更を他端末の受信で消さない
+    if(pendingUpload||localStorage.getItem('qb_dirty'))return; // 未送信の変更を他端末の受信で消さない
     const localDb2=JSON.parse(localStorage.getItem('qb_db_v1')||'{}');
     if(((localDb2.family||{}).dataResetAt||0)>((d.db.family||{}).dataResetAt||0))return;
     const remote=JSON.stringify(mergeLocalUsers(d.db));
@@ -104,18 +134,10 @@
       try{if(window.QB_notifyCheck)await Promise.race([QB_notifyCheck(JSON.parse(localStorage.getItem('qb_db_v1')||'null'),JSON.parse(remote)),new Promise(r=>setTimeout(r,2000))])}catch(e){} // 通知表示が終わる前にreloadで消えないよう待つ（最大2秒）
       localStorage.setItem('qb_db_v1',remote);lastSynced=remote;reloadOnce()}
   });
-  // QB.save をラップしてFirestoreへ遅延書き込み
-  const origSave=window.QB.save;
-  window.QB.save=function(db){origSave(db);pendingUpload=true;
-    clearTimeout(writeTimer);
-    writeTimer=setTimeout(async()=>{const cur=localStorage.getItem('qb_db_v1');
-      try{if(cur&&!sameDb(cur,lastSynced||'{}')){lastSynced=cur;
-        await f.fsMod.setDoc(ref,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId})}}
-      catch(e){}pendingUpload=false},200)};
  }
  // ログイン済みセッションがあればページ表示時に同期を開始
  if(window.QB&&window.QB.me()){
-   init().then(f=>{if(f&&f.auth.currentUser)startSync(f);
-     else if(f)f.authMod.onAuthStateChanged(f.auth,u=>{if(u)startSync(f)})}).catch(()=>{});
+   syncReady=init().then(async f=>{if(f&&f.auth.currentUser)await startSync(f);
+     else if(f)await new Promise(res=>f.authMod.onAuthStateChanged(f.auth,async u=>{if(u)await startSync(f);res()}))}).catch(()=>{});
  }
 })();

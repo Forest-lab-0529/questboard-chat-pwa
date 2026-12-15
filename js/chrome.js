@@ -27,4 +27,10 @@
   for(const r of db.rooms){const last=r.messages[r.messages.length-1];if(last&&last.senderId!==u.uid&&(+localStorage.getItem('qb_read_'+r.id+'_'+u.uid)||0)<r.lastMessageAt)unread++}}
  nav.innerHTML=items.map(([h,i,t,c])=>`<a href="${h}" class="${c||''} ${page===h?'active':''}">${c?`<span class="orb">${i}</span>${t}`:`<span class="navicon">${i}</span>${t}`}${(h==='parent.html'&&pending)||(h==='rooms.html'&&unread)?'<span class="navbadge">!</span>':''}</a>`).join('');
  document.body.appendChild(nav);
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',async e=>{
+   if(!localStorage.getItem('qb_dirty')||!window.QB_flushUpload)return;
+   e.preventDefault();
+   try{await Promise.race([QB_flushUpload(),new Promise(r=>setTimeout(r,5000))])}catch(_){}
+   location.href=a.getAttribute('href');
+ }));
 })();
