@@ -25,7 +25,8 @@
    catch(e){pendingUpload=false;return false} // 失敗時は印を残して次回送り直す
  }
  function scheduleUpload(){clearTimeout(writeTimer);writeTimer=setTimeout(uploadNow,200)}
- if(origSave0)window.QB.save=function(db){origSave0(db);localStorage.setItem('qb_dirty','1');pendingUpload=true;scheduleUpload()};
+ window.QB_markDirty=function(){localStorage.setItem('qb_dirty','1');pendingUpload=true;scheduleUpload()};
+ if(origSave0)window.QB.save=function(db){origSave0(db);window.QB_markDirty()};
  // 画面遷移前に未送信分を送り切る（遷移側がこれを待つ）
  window.QB_flushUpload=async function(){
    clearTimeout(writeTimer);
