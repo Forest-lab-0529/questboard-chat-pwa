@@ -14,15 +14,28 @@
 
  // 保存は同期準備前から捕捉し、未送信印を残す。アップロードは0.2秒遅延でまとめる
  const origSave0=window.QB?window.QB.save:null;
+ let uploading=false;
  async function uploadNow(){
+   if(uploading)return false; // 送信中は重ねない。完了後に最新分を送り直す
    if(!syncF||!syncRef)return false;
-   const cur=localStorage.getItem('qb_db_v1');
-   if(!cur||localStorage.getItem('qb_db_corrupt'))return false;
-   if(sameDb(cur,lastSynced||'{}')){localStorage.removeItem('qb_dirty');pendingUpload=false;return true}
-   pendingUpload=true;
-   try{await syncF.fsMod.setDoc(syncRef,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId});
-     lastSynced=cur;localStorage.removeItem('qb_dirty');pendingUpload=false;return true}
-   catch(e){pendingUpload=false;return false} // 失敗時は印を残して次回送り直す
+   uploading=true;pendingUpload=true;
+   try{
+     while(localStorage.getItem('qb_dirty')){
+       const cur=localStorage.getItem('qb_db_v1');
+       if(!cur||localStorage.getItem('qb_db_corrupt'))break;
+       if(sameDb(cur,lastSynced||'{}')){localStorage.removeItem('qb_dirty');break}
+       await syncF.fsMod.setDoc(syncRef,{db:JSON.parse(cur),updatedAt:Date.now(),updatedBy:clientId});
+       lastSynced=cur;
+       // 送信中に次の操作があったら印は消さず、最新データを続けて送る
+       if(localStorage.getItem('qb_db_v1')===cur)localStorage.removeItem('qb_dirty');
+     }
+     uploading=false;pendingUpload=!!localStorage.getItem('qb_dirty');
+     return !pendingUpload;
+   }catch(e){
+     uploading=false;pendingUpload=true;
+     clearTimeout(writeTimer);writeTimer=setTimeout(uploadNow,3000); // 失敗時は再送予約
+     return false;
+   }
  }
  function scheduleUpload(){clearTimeout(writeTimer);writeTimer=setTimeout(uploadNow,200)}
  window.QB_markDirty=function(){localStorage.setItem('qb_dirty','1');pendingUpload=true;scheduleUpload()};
@@ -30,9 +43,12 @@
  // 画面遷移前に未送信分を送り切る（遷移側がこれを待つ）
  window.QB_flushUpload=async function(){
    clearTimeout(writeTimer);
-   if(!localStorage.getItem('qb_dirty'))return true;
    if(syncReady)try{await syncReady}catch(e){}
-   return uploadNow();
+   while(localStorage.getItem('qb_dirty')){
+     if(uploading){await new Promise(r=>setTimeout(r,100));continue} // 送信完了を待つ
+     if(!await uploadNow())break;
+   }
+   return !localStorage.getItem('qb_dirty');
  };
  window.addEventListener('pagehide',()=>{if(localStorage.getItem('qb_dirty'))uploadNow()});
 
