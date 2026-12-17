@@ -11,6 +11,8 @@ const u=QB.guard(false);if(u){const U=QB_U;// 実施日時は10分前を自動�
    const b=document.createElement('button');b.className='btn sub';b.textContent='取り下げる';b.style.cssText='margin-left:8px;font-size:11px;padding:2px 8px';
    b.onclick=()=>{if(!confirm('「'+h.title+'」の申請を取り下げますか？'))return;
      const d2=QB.load(),ch=d2.family.children[cid];
+     const cur=ch.helpRequests.find(x=>x.id===h.id);
+     if(!cur||cur.approvalStatus!=='pending'){QB_toast('すでに承認・却下済みのため取り下げできません');render();return}
      ch.helpRequests=ch.helpRequests.filter(x=>x.id!==h.id);
      QB.save(d2);QB_toast('申請を取り下げました');render()};
    c.appendChild(b);list.appendChild(c)});
