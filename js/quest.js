@@ -38,7 +38,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const b=document.getElementById('battle');b.replaceChildren();
   const title=document.createElement('div');title.textContent=`⚔️ 冒険バトルフィールド（期間: ${range.start.slice(5)} 〜 ${range.end.slice(5)}）`;b.appendChild(title);
   const vs=document.createElement('div');vs.className='vs';vs.style.position='relative';
-  const left=document.createElement('div');left.appendChild(QB_avatar(db.users[cid]||child,64));const ln=document.createElement('div');ln.textContent=`Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
+  const left=document.createElement('div');left.appendChild(QB_avatar(window.QB_profile(db.users[cid]||child,db),64));const ln=document.createElement('div');ln.textContent=`Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
   const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${Math.round(lv.cur/lv.need*100)}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/${lv.need} ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
   const mid=document.createElement('div');mid.innerHTML='<b style="font-size:22px">VS</b>';
   const right=document.createElement('div');
@@ -66,7 +66,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=92" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=93" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}
