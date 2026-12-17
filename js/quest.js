@@ -66,7 +66,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=94" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=95" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}

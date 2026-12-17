@@ -8,7 +8,7 @@ const u=QB.guard(false);if(u){const U=QB_U;// 実施日時は10分前を自動�
   const list=document.getElementById('list');list.replaceChildren();
   const pending=sorted.filter(h=>h.approvalStatus==='pending');
   if(!pending.length)list.innerHTML='<p class="muted">申請中のお手伝いはありません</p>';pending.forEach(h=>{const c=mk(h);
-   const b=document.createElement('button');b.className='btn sub';b.textContent='取り下げる';b.style.marginLeft='8px';
+   const b=document.createElement('button');b.className='btn sub';b.textContent='取り下げる';b.style.cssText='margin-left:8px;font-size:11px;padding:2px 8px';
    b.onclick=()=>{if(!confirm('「'+h.title+'」の申請を取り下げますか？'))return;
      const d2=QB.load(),ch=d2.family.children[cid];
      ch.helpRequests=ch.helpRequests.filter(x=>x.id!==h.id);
