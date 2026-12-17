@@ -4,7 +4,9 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
  function markRead(){clearTimeout(readTimer);readTimer=setTimeout(()=>localStorage.setItem(readKey,Date.now()),3000)} // 既読は端末内のみ（全体保存しない）
  function flushRead(){localStorage.setItem(readKey,Date.now())}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushRead()});window.addEventListener('beforeunload',flushRead);
+ let firstRender=true;
  function render(){const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);if(!r){alert('ERR-003');location.href='rooms.html';return}
+  const nearBottom=firstRender||(window.innerHeight+window.scrollY>=document.body.scrollHeight-120);
   const box=document.getElementById('msgs');box.replaceChildren();
   const hm=ts=>{const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
   r.messages.slice(-20).forEach(m=>{const mine=m.senderId===u.uid;const d=document.createElement('div');d.className='msg'+(mine?' me':'');
@@ -12,7 +14,9 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
    const wrap=document.createElement('div');const b=document.createElement('div');b.className='bubble';b.textContent=(m.content||'').trim();
    const n=document.createElement('div');n.className='meta';n.textContent=mine?hm(m.createdAt):(window.QB_name(db.users[m.senderId],db)||m.senderName)+' '+hm(m.createdAt);
    wrap.append(b,n);d.appendChild(wrap);box.appendChild(d)});
-  box.scrollTop=box.scrollHeight;markRead()}
+  // ページ全体がスクロールする作りなので、ウィンドウを一番下へ
+  if(nearBottom)requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+  firstRender=false;markRead()}
  const textEl=document.getElementById('text');
  /* Enterは改行のみ。送信は送信ボタンのみ */
  document.getElementById('send').onclick=()=>{const t=textEl.value.trim();if(!t||t.length>100){alert('ERR-002: 1〜100文字');return}
