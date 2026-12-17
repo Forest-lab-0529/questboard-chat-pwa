@@ -7,7 +7,13 @@ const u=QB.guard(false);if(u){const U=QB_U;// 実施日時は10分前を自動�
   const mk=(h)=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;return c};
   const list=document.getElementById('list');list.replaceChildren();
   const pending=sorted.filter(h=>h.approvalStatus==='pending');
-  if(!pending.length)list.innerHTML='<p class="muted">申請中のお手伝いはありません</p>';pending.forEach(h=>list.appendChild(mk(h)));
+  if(!pending.length)list.innerHTML='<p class="muted">申請中のお手伝いはありません</p>';pending.forEach(h=>{const c=mk(h);
+   const b=document.createElement('button');b.className='btn sub';b.textContent='取り下げる';b.style.marginLeft='8px';
+   b.onclick=()=>{if(!confirm('「'+h.title+'」の申請を取り下げますか？'))return;
+     const d2=QB.load(),ch=d2.family.children[cid];
+     ch.helpRequests=ch.helpRequests.filter(x=>x.id!==h.id);
+     QB.save(d2);QB_toast('申請を取り下げました');render()};
+   c.appendChild(b);list.appendChild(c)});
   const hist=document.getElementById('history');hist.replaceChildren();
   sorted.filter(h=>h.approvalStatus!=='pending').slice(0,10).forEach(h=>hist.appendChild(mk(h)))}
  document.getElementById('send').onclick=()=>{const t=document.getElementById('title').value.trim(),p=parseInt(document.getElementById('points').value);
