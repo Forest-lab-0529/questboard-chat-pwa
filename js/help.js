@@ -4,7 +4,7 @@ const u=QB.guard(false);if(u){const U=QB_U;// 実施日時は10分前を自動�
   document.getElementById('time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
  function render(){const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
   const sorted=[...child.helpRequests].sort((a,b)=>b.createdAt-a.createdAt);
-  const mk=(h)=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;return c};
+  const mk=(h)=>{const c=document.createElement('div');c.className='card';c.textContent=`${h.targetDate} ${h.title} / 希望${h.requestedPoints}pt${h.memo?' / 💬 '+h.memo:''} / ${{pending:'承認待ち',approved:'✅承認',rejected:'❌却下'}[h.approvalStatus]}${h.reviewedByName?'（'+(h.approvalStatus==='approved'?'承認':'却下')+': '+h.reviewedByName+'）':''}`;return c};
   const list=document.getElementById('list');list.replaceChildren();
   const pending=sorted.filter(h=>h.approvalStatus==='pending');
   if(!pending.length)list.innerHTML='<p class="muted">申請中のお手伝いはありません</p>';pending.forEach(h=>{const c=mk(h);

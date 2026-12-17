@@ -72,7 +72,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    const b1=document.createElement('button');b1.className='btn';b1.textContent='交換済み';b1.onclick=()=>handleOrder(c2.uid,o.id,'redeemed');
    const b2=document.createElement('button');b2.className='btn danger';b2.textContent='差し戻し(返還)';b2.onclick=()=>handleOrder(c2.uid,o.id,'returned');d.append(b1,b2);ol.appendChild(d)}));
   const hl=document.getElementById('hlist');hl.replaceChildren();
-  Object.values(db.family.children).forEach(c2=>c2.helpRequests.filter(h=>h.approvalStatus==='pending').forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${yen(h.requestedPoints)}</span>`;
+  Object.values(db.family.children).forEach(c2=>c2.helpRequests.filter(h=>h.approvalStatus==='pending').forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${yen(h.requestedPoints)}${h.memo?' 💬 '+QB_U.esc(h.memo):''}</span>`;
    const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>reviewHelp(c2.uid,h.id,false);d.append(b1,b2);hl.appendChild(d)}));
   const al=document.getElementById('approvedlist');al.replaceChildren();
   Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
