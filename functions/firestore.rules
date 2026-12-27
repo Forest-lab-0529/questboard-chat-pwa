@@ -4,14 +4,116 @@ rules_version = '2';
 // 対象: 資源回収アプリ / オンライン将棋 / QuestBoard
 // 貼る場所: Firebaseコンソール → Firestore Database → ルール
 // 前提: Authentication で「メール/パスワード」と「匿名」を有効化すること
+//
+// C案（2026-12-27）: QuestBoardの家族データをコレクション分割した
+// qb_families/main 配下のルールを追加。旧 questboard_family は
+// 移行（migrate.htmlでの読み取り）とロールバック用に現状維持。
+// 移行が安定したら、旧ドキュメントは読み取りのみへ締めること。
 // ============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---- QuestBoard 家族データ（招待制）----
-    // 家族データ全体を1ドキュメントで同期する。読み書きできるのは
-    // ログイン済みで、かつ家族データ内の招待リスト(allowed)に
-    // 自分のメールアドレスが載っている人だけ。
+    // ---- QuestBoard 新データ（C案・招待制）----
+    // 招待ドキュメント qb_families/main/invites/{email} が権限の正。
+    // 削除済み招待は {deleted:true} の墓標で、権限を持たない。
+    function qbInvite() {
+      return get(/databases/$(database)/documents/qb_families/main/invites/$(request.auth.token.email)).data;
+    }
+    function qbInvited() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/qb_families/main/invites/$(request.auth.token.email))
+        && qbInvite().get('deleted', false) != true;
+    }
+    function qbAdmin() {
+      return qbInvited() && qbInvite().role == 'admin';
+    }
+    // 移行実行者: 旧データの招待リストで管理者の人。
+    // 新コレクションへ書き写す間（招待ドキュメントがまだ無い間）だけ使う
+    function qbOldAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/questboard_family/main)
+        && request.auth.token.email in get(/databases/$(database)/documents/questboard_family/main).data.db.allowed
+        && get(/databases/$(database)/documents/questboard_family/main).data.db.allowed[request.auth.token.email].role == 'admin';
+    }
+    // 子ども本人（memberで自分のchildId）か親(admin)だけがその子のデータを書ける
+    function qbCanWriteChild(childId) {
+      return qbAdmin()
+        || (qbInvited() && qbInvite().get('childUid', '') == childId);
+    }
+
+    match /qb_families/main {
+      allow get: if qbInvited();
+      allow list: if false;
+      // 新規初期化（migrate.htmlのテスト用）: まだ無い時だけ、自分のメールを
+      // bootstrapEmail として作成できる
+      allow create: if qbOldAdmin()
+        || (request.auth != null
+            && request.resource.data.bootstrapEmail == request.auth.token.email);
+      allow update: if qbAdmin() || qbOldAdmin();
+      allow delete: if false;
+
+      match /invites/{email} {
+        allow get, list: if qbInvited();
+        // 管理者は招待の作成・変更・墓標化ができる。
+        // 初期化直後は、bootstrapEmail 本人が自分の管理者招待を作れる
+        allow create: if qbAdmin() || qbOldAdmin()
+          || (request.auth != null
+              && email == request.auth.token.email
+              && request.resource.data.role == 'admin'
+              && get(/databases/$(database)/documents/qb_families/main).data.bootstrapEmail == email);
+        allow update: if qbAdmin() || qbOldAdmin();
+        allow delete: if false; // 削除は墓標（deleted:true）で行う
+      }
+
+      match /users/{uid} {
+        allow get, list: if qbInvited();
+        // 自分のユーザードキュメント作成・更新、または管理者による更新
+        allow create, update: if qbAdmin() || qbOldAdmin()
+          || (qbInvited() && request.resource.data.email == request.auth.token.email);
+        allow delete: if qbAdmin();
+      }
+
+      match /monsters/{monsterId} {
+        allow get, list: if qbInvited();
+        allow create, update, delete: if qbAdmin() || qbOldAdmin();
+      }
+
+      match /children/{childId} {
+        allow get, list: if qbInvited();
+        allow create, update, delete: if qbCanWriteChild(childId) || qbOldAdmin();
+
+        match /{sub}/{docId} {
+          allow get, list: if qbInvited();
+          allow create, update, delete: if qbCanWriteChild(childId) || qbOldAdmin();
+        }
+      }
+
+      match /commonClaims/{claimId} {
+        allow get, list: if qbInvited();
+        // 先着の取り合い記録。招待された家族なら書ける
+        // （勝敗判定はアプリ側トランザクションで行う）
+        allow create, update, delete: if qbInvited() || qbOldAdmin();
+      }
+
+      match /rooms/{roomId} {
+        allow get, list: if qbInvited();
+        allow create, update: if qbInvited() || qbOldAdmin();
+        allow delete: if qbAdmin();
+
+        match /messages/{messageId} {
+          allow get, list: if qbInvited();
+          allow create: if qbInvited() || qbOldAdmin();
+          allow update, delete: if qbAdmin();
+        }
+      }
+    }
+
+    // ---- QuestBoard 旧データ（移行・ロールバック用に現状維持）----
+    // 家族データ全体を1ドキュメントで同期する旧方式。
+    // 読み書きできるのは、ログイン済みで、かつ家族データ内の
+    // 招待リスト(allowed)に自分のメールアドレスが載っている人だけ。
     match /questboard_family/{doc} {
       allow get: if request.auth != null
         && (resource == null
