@@ -29,8 +29,8 @@
        const oldRoom=(oldDb.rooms||[]).find(r=>r.id===room.id);
        const oldIds=new Set((oldRoom?oldRoom.messages:[]).map(m=>m.id));
        for(const m of room.messages||[]){
-         if(!oldIds.has(m.id)&&m.senderUid!==me.uid)
-           jobs.push(show('💬 '+room.name,(m.senderName||'')+': '+(m.text||'').slice(0,60),'chat.html?room='+room.id));
+         if(!oldIds.has(m.id)&&m.senderId!==me.uid&&m.senderEmail!==me.email)
+           jobs.push(show('💬 '+room.name,(m.senderName||'')+': '+(m.content||'').slice(0,60),'chat.html?roomId='+room.id));
        }
      }
    }
