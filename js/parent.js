@@ -68,12 +68,13 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    const bd=document.createElement('button');bd.className='btn sub';bd.textContent='↓';bd.disabled=ri===ch.rewards.length-1;bd.onclick=()=>mv(1);
    d.append(bu,bd,be,b);rl.appendChild(d)});
   const ol=document.getElementById('olist');ol.replaceChildren();
-  Object.values(db.family.children).forEach(c2=>c2.rewardOrders.forEach(o=>{if(o.status!=='pending')return;const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${o.rewardIcon} ${QB_U.esc(o.rewardTitle)}（${yen(o.costPoints)}）</span>`;
+  Object.values(db.family.children).forEach(c2=>c2.rewardOrders.forEach(o=>{if(o.status!=='pending')return;const d=document.createElement('div');d.className='row';const odt=o.createdAt?new Date(o.createdAt):null;
+   d.innerHTML=`<span>${c2.displayName}: ${o.rewardIcon} ${QB_U.esc(o.rewardTitle)}（${yen(o.costPoints)}）<br><small class="muted">📝 申請日時: ${odt?odt.getFullYear()+'/'+(odt.getMonth()+1)+'/'+odt.getDate()+' '+odt.getHours()+':'+String(odt.getMinutes()).padStart(2,'0'):'記録なし'}</small></span>`;
    const b1=document.createElement('button');b1.className='btn';b1.textContent='交換済み';b1.onclick=()=>handleOrder(c2.uid,o.id,'redeemed');
-   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='差し戻し(返還)';b2.onclick=()=>handleOrder(c2.uid,o.id,'returned');d.append(b1,b2);ol.appendChild(d)}));
+   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='差し戻し(返還)';b2.onclick=()=>{if(confirm('「'+o.rewardTitle+'」の交換申請を差し戻しますか？ポイントは返還されます'))handleOrder(c2.uid,o.id,'returned')};d.append(b1,b2);ol.appendChild(d)}));
   const hl=document.getElementById('hlist');hl.replaceChildren();
   Object.values(db.family.children).forEach(c2=>c2.helpRequests.filter(h=>h.approvalStatus==='pending').forEach(h=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${yen(h.requestedPoints)}${h.memo?' 💬 '+QB_U.esc(h.memo):''}</span>`;
-   const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>reviewHelp(c2.uid,h.id,false);d.append(b1,b2);hl.appendChild(d)}));
+   const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>{if(confirm('「'+h.title+'」の申請を却下しますか？'))reviewHelp(c2.uid,h.id,false)};d.append(b1,b2);hl.appendChild(d)}));
   const al=document.getElementById('approvedlist');al.replaceChildren();
   Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
