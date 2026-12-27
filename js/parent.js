@@ -4,6 +4,16 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
  const yen=pt=>(pt/rate()).toLocaleString('ja-JP',{maximumFractionDigits:2})+'円';
  const toPt=y=>Math.round(y*rate());const sel={get value(){return QB.childIdFor(u)}};
  function child(db){return db.family.children[sel.value]}
+ // モンスター討伐管理以下のカードは折りたたみにする
+ {const cards=[...document.querySelectorAll('.card')];
+  const start=cards.findIndex(c=>c.querySelector('h2')&&c.querySelector('h2').textContent.includes('モンスター討伐管理'));
+  if(start>=0)cards.slice(start).forEach(card=>{
+    const det=document.createElement('details');det.className='card';
+    const sum=document.createElement('summary');sum.style.cursor='pointer';
+    const h=card.querySelector('h2');h.style.display='inline';sum.appendChild(h);
+    det.appendChild(sum);
+    while(card.firstChild)det.appendChild(card.firstChild);
+    card.replaceWith(det)})}
  function render(){const db=QB.load();
   const ch=child(db);
   {const ab=document.getElementById('alertbar');ab.replaceChildren();
@@ -23,7 +33,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
      jt.appendChild(row)}}document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
   const ql=document.getElementById('qlist');ql.replaceChildren();
   const typeLabel={daily:'毎日',weekly:'曜日指定',adhoc:'突発'};
-  const questItem=q=>{const d=document.createElement('div');d.className='qlist-item';
+  const questItem=q=>{const d=document.createElement('div');d.className='qlist-item';if(!q.isActive)d.style.cssText='opacity:.55;filter:grayscale(1)';
    const head=document.createElement('div');head.className='qhead';
    head.innerHTML=`<span class="qname">${QB_U.esc(q.title)}</span><span><b>${yen(q.points)}</b></span>`;
    const meta=document.createElement('div');meta.className='qmeta';
@@ -46,7 +56,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
      document.getElementById('qtitle').scrollIntoView({behavior:'smooth'})};
    d._btns.append(be,b1,b2);return d};
   const todayStr=QB_U.today();
-  const byTime=(a,b)=>(a.scheduledTime||'99:99').localeCompare(b.scheduledTime||'99:99');
+  const byTime=(a,b)=>((a.isActive?0:1)-(b.isActive?0:1))||(a.scheduledTime||'99:99').localeCompare(b.scheduledTime||'99:99');
   const current=ch.quests.filter(q=>!q.isDeleted&&!(q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)).sort(byTime);
   const past=ch.quests.filter(q=>!q.isDeleted&&q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)
     .sort((a,b)=>(b.targetDate+(b.scheduledTime||'')).localeCompare(a.targetDate+(a.scheduledTime||''))).slice(0,20);
