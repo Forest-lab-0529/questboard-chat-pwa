@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>データ移行 | QuestBoard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1E1B4B">
+<link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="migrate.html"><header class="top"><h1>⚔️ QuestBoard</h1><span class="sub">データ移行（C案）</span></header><main>
+<div class="card">
+<h2>旧データ → 新コレクション移行</h2>
+<p class="muted">このページは移行専用です。通常の画面には組み込まれていません。<br>
+旧データ（questboard_family/main）は読み取るだけで、消したり書き換えたりしません。
+何かあった場合は旧版に戻せば、旧データでそのまま再開できます。</p>
+<p class="muted">⚠️ 実行前に、家族全員の端末でQuestBoardを閉じてください（サービス一旦停止）。
+移行後に各端末で再読み込みして新版表示を確認してください。</p>
+<label>メールアドレス（管理者）</label><input id="email" type="email" placeholder="you@example.com">
+<label>パスワード</label><input id="pw" type="password" placeholder="••••••••">
+<div class="err" id="err"></div>
+<button class="btn" id="check" style="width:100%">1. ログインして旧データを確認</button>
+</div>
+<div class="card" id="summary-card" style="display:none">
+<h2>移行内容の確認</h2>
+<pre id="summary" style="white-space:pre-wrap"></pre>
+<label class="row"><input type="checkbox" id="confirm-stop" style="width:22px;height:22px">
+<span>家族全員の端末でQuestBoardを閉じました</span></label>
+<label class="row"><input type="checkbox" id="confirm-overwrite" style="width:22px;height:22px">
+<span>新コレクションに既にデータがある場合も上書きする（通常はオフ）</span></label>
+<button class="btn danger" id="run" style="width:100%" disabled>2. 移行を実行する</button>
+</div>
+<div class="card" id="result-card" style="display:none">
+<h2>結果</h2>
+<pre id="result" style="white-space:pre-wrap"></pre>
+</div>
+<div class="card">
+<h2>新規初期化（テスト用）</h2>
+<p class="muted">新コレクションがまだ無い場合だけ、空の家族データと自分の管理者招待を作成します。
+本番の移行では使わないでください。</p>
+<button class="btn sub" id="bootstrap" style="width:100%">空の新データを作成</button>
+</div>
+<script src="js/firebase-config.js?v=102"></script>
+<script src="js/qb-data.js?v=102"></script>
+<script src="js/migrate.js?v=102"></script>
+</main></body></html>
