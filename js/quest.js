@@ -21,7 +21,10 @@ if(u){const U=QB_U;let dateStr=U.today();
  document.getElementById('prev').onclick=()=>moveDate(-1);
  document.getElementById('next').onclick=()=>moveDate(1);
  dateEl.onchange=()=>{dateStr=dateEl.value;render()};
- function questsFor(db,child){const dow=new Date(dateStr+'T00:00:00').getDay();return child.quests.filter(q=>q.isActive&&(q.questType==='daily'||(q.questType==='weekly'&&(q.weekdays||[]).includes(dow))||(q.questType==='adhoc'&&q.targetDate===dateStr)))}
+ function questsFor(db,child){const dow=new Date(dateStr+'T00:00:00').getDay();
+  const doneIds=(child.dailyLogs[dateStr]||{}).completedQuestIds||[];
+  // 削除済みクエストは、クリア済みの日にだけ表示する
+  return child.quests.filter(q=>(q.isDeleted?doneIds.includes(q.id):q.isActive)&&(q.questType==='daily'||(q.questType==='weekly'&&(q.weekdays||[]).includes(dow))||(q.questType==='adhoc'&&q.targetDate===dateStr)))}
  function render(){const db=QB.load();const cid=QB.childIdFor(u);const child=db.family.children[cid];
   if(!child){const bar=document.getElementById('childbar');
     bar.innerHTML='<p class="muted">まだ子どものアカウントがありません。'+(u.role==='admin'?'親管理の「招待メール管理」で、ロール「子ども(member)」＋子どもの名前を入れて招待してください。':'親に招待してもらってください。')+'</p>';
@@ -66,7 +69,7 @@ if(u){const U=QB_U;let dateStr=U.today();
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
-   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=100" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
+   else{btn.innerHTML='<img src="assets/checkbox-'+(it.done?'on':'off')+'.png?v=101" alt="'+(it.done?'クリア済み':'未クリア')+'" style="width:32px;height:32px;display:block;border-radius:10px">';
      btn.title=it.done?'クリア済み（タップで取消）':'タップでクリア';
      btn.style.cssText='padding:0;background:none;border:none;line-height:0';
      btn.onclick=()=>doToggle(it);}

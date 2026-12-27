@@ -21,7 +21,7 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    meta.textContent=`${typeLabel[q.questType]||q.questType}${q.scheduledTime?' ・ '+q.scheduledTime+'〜'+(q.scheduledEndTime||''):''}${q.questType==='weekly'?' ・ '+['日','月','火','水','木','金','土'].filter((_,i)=>(q.weekdays||[]).includes(i)).join('')+'曜':''}${q.commonId?(q.commonMode==='first'?' ・ 共通（先着）':' ・ 共通（全員）'):''}${(q.checklist&&q.checklist.length)?' ・ チェック'+q.checklist.length+'項目':''}${q.isActive?'':' ・ 無効中'}`;
    const btns=document.createElement('div');btns.className='qbtns';d.append(head,meta,btns);d._btns=btns;
    const b1=document.createElement('button');b1.className='btn sub';b1.textContent=q.isActive?'無効化':'有効化';b1.onclick=()=>{const d2=QB.load();d2.family.children[sel.value].quests.find(x=>x.id===q.id).isActive=!q.isActive;QB.save(d2);render()};
-   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('物理削除しますか？')){const d2=QB.load();const c2=d2.family.children[sel.value];c2.quests=c2.quests.filter(x=>x.id!==q.id);QB.save(d2);render()}};
+   const b2=document.createElement('button');b2.className='btn danger';b2.textContent='削除';b2.onclick=()=>{if(confirm('削除しますか？クリア済みの記録はタイムラインに残ります')){const d2=QB.load();const c2=d2.family.children[sel.value];const tq=c2.quests.find(x=>x.id===q.id);if(tq){tq.isDeleted=true;tq.deletedAt=Date.now()}QB.save(d2);render()}};
    const be=document.createElement('button');be.className='btn sub';be.textContent='編集';
    be.onclick=()=>{editingQuest=q.id;
      document.getElementById('qtitle').value=q.title;
@@ -38,8 +38,8 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    d._btns.append(be,b1,b2);return d};
   const todayStr=QB_U.today();
   const byTime=(a,b)=>(a.scheduledTime||'99:99').localeCompare(b.scheduledTime||'99:99');
-  const current=ch.quests.filter(q=>!(q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)).sort(byTime);
-  const past=ch.quests.filter(q=>q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)
+  const current=ch.quests.filter(q=>!q.isDeleted&&!(q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)).sort(byTime);
+  const past=ch.quests.filter(q=>!q.isDeleted&&q.questType==='adhoc'&&q.targetDate&&q.targetDate<todayStr)
     .sort((a,b)=>(b.targetDate+(b.scheduledTime||'')).localeCompare(a.targetDate+(a.scheduledTime||''))).slice(0,20);
   current.forEach(q=>ql.appendChild(questItem(q)));
   if(past.length){
