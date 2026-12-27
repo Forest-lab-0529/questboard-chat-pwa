@@ -11,7 +11,7 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
   if(!firstRender&&sig===lastSig)return;lastSig=sig;
   const box=document.getElementById('msgs');box.replaceChildren();
   const hm=ts=>{const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
-  r.messages.slice(-20).forEach(m=>{const mine=m.senderId===u.uid;const d=document.createElement('div');d.className='msg'+(mine?' me':'');
+  r.messages.slice(-20).forEach(m=>{const mine=m.senderId===u.uid||m.senderEmail===u.email||(db.users[m.senderId]&&db.users[m.senderId].email===u.email);const d=document.createElement('div');d.className='msg'+(mine?' me':'');
    if(!mine)d.appendChild(QB_avatar(window.QB_profile(db.users[m.senderId]||db.family.children[m.senderId],db)||{displayName:m.senderName,avatarColor:m.senderColor,photoURL:m.senderPhotoURL},32));
    const wrap=document.createElement('div');const b=document.createElement('div');b.className='bubble';b.textContent=(m.content||'').trim();
    const n=document.createElement('div');n.className='meta';n.textContent=mine?hm(m.createdAt):(window.QB_name(db.users[m.senderId],db)||m.senderName)+' '+hm(m.createdAt);
@@ -22,6 +22,6 @@ const u=QB.guard(false);if(u){const roomId=new URLSearchParams(location.search).
  const textEl=document.getElementById('text');
  /* Enterは改行のみ。送信は送信ボタンのみ */
  document.getElementById('send').onclick=()=>{const t=textEl.value.trim();if(!t||t.length>100){alert('ERR-002: 1〜100文字');return}
-  const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);r.messages.push({id:QB.uid(),senderId:u.uid,senderName:u.displayName,senderColor:u.avatarColor,senderPhotoURL:u.photoURL||'',content:t,createdAt:Date.now()});
+  const db=QB.load(),r=db.rooms.find(x=>x.id===roomId);r.messages.push({id:QB.uid(),senderId:u.uid,senderEmail:u.email,senderName:u.displayName,senderColor:u.avatarColor,senderPhotoURL:u.photoURL||'',content:t,createdAt:Date.now()});
   r.lastMessageText=t.slice(0,50);r.lastMessageAt=Date.now();localStorage.setItem(readKey,Date.now());QB.save(db);document.getElementById('text').value='';render()};
  setInterval(render,3000);render()}
