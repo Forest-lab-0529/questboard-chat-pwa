@@ -33,7 +33,7 @@
    const docs={};
    const fam=db.family||{};
    docs[FAM]=clean({familyName:fam.familyName,pointPerYen:fam.pointPerYen,
-     pointRateV2:fam.pointRateV2,battleSettings:fam.battleSettings,
+     pointRateV2:fam.pointRateV2,battleSettings:fam.battleSettings,jobTitles:fam.jobTitles,
      monsterSet:fam.monsterSet,dataResetAt:fam.dataResetAt||0,schemaVersion:2});
    for(const[em,v]of Object.entries(db.allowed||{}))
      docs[FAM+'/invites/'+em]=clean({...v,email:em});
@@ -73,7 +73,7 @@
    const db={allowed:{},allowedDeleted:{},users:{},
      family:{familyName:famDoc.familyName||'マイファミリー',
        pointPerYen:famDoc.pointPerYen!=null?famDoc.pointPerYen:10,
-       pointRateV2:famDoc.pointRateV2,battleSettings:famDoc.battleSettings||
+       pointRateV2:famDoc.pointRateV2,jobTitles:famDoc.jobTitles,battleSettings:famDoc.battleSettings||
          {defeatBonusPoints:100,postDefeatExpBoostPercent:20,updatedAt:0},
        monsters:[],monsterSet:famDoc.monsterSet,dataResetAt:famDoc.dataResetAt||0,
        children:{}},

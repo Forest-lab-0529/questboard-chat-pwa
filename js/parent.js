@@ -11,7 +11,16 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    if(po||ph){const b=document.createElement('button');b.className='alertbar';b.textContent=`⚠️ 確認が必要です: ${po?`ご褒美の交換申請 ${po}件`:''}${po&&ph?' / ':''}${ph?`お手伝い承認待ち ${ph}件`:''}（タップで移動）`;
      b.onclick=()=>document.getElementById(po?'orders-card':'help-card').scrollIntoView({behavior:'smooth'});ab.appendChild(b)}}
   document.getElementById('childpoints').textContent=`${ch.displayName} の現在残高: ${yen(ch.currentPoints)}（${ch.currentPoints}pt・累計EXP ${ch.totalExp}）`;
-  document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints/rate();document.getElementById('rate').value=rate();document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
+  document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints/rate();document.getElementById('rate').value=rate();
+  {const jt=document.getElementById('jobtitles');jt.replaceChildren();
+   for(const[key,job]of Object.entries(QB_U.JOBS)){
+     const row=document.createElement('div');row.style.margin='8px 0';
+     const lab=document.createElement('div');lab.textContent=job.icon+' '+job.label;lab.style.fontWeight='bold';row.appendChild(lab);
+     const cur=(db.family.jobTitles&&db.family.jobTitles[key])||job.titles;
+     for(let i=0;i<5;i++){const inp=document.createElement('input');
+       inp.id='title-'+key+'-'+i;inp.value=cur[i]||'';inp.placeholder=job.titles[i];
+       inp.style.cssText='width:19%;margin-right:1%';row.appendChild(inp)}
+     jt.appendChild(row)}}document.getElementById('boost').value=db.family.battleSettings.postDefeatExpBoostPercent;
   const ql=document.getElementById('qlist');ql.replaceChildren();
   const typeLabel={daily:'毎日',weekly:'曜日指定',adhoc:'突発'};
   const questItem=q=>{const d=document.createElement('div');d.className='qlist-item';
@@ -173,6 +182,10 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
   QB.ledger(ch,'help','お手伝い承認取消: '+h.title,-pts,-pts);QB.save(db);render()}
  document.getElementById('roomadd').onclick=()=>{const n=document.getElementById('roomname').value.trim();if(!n||n.length>30){alert('ERR-002: ルーム名は1〜30文字');return}
   const db=QB.load();db.rooms.push({id:QB.uid(),name:n,memberIds:Object.keys(db.users),lastMessageText:'',lastMessageAt:0,readStatus:{},createdBy:u.uid,messages:[]});QB.save(db);QB_toast('ルームを作成しました');render()};
+ document.getElementById('titlessave').onclick=()=>{const db=QB.load();const out={};
+  for(const[key,job]of Object.entries(QB_U.JOBS)){
+    out[key]=[0,1,2,3,4].map(i=>document.getElementById('title-'+key+'-'+i).value.trim()||job.titles[i])}
+  db.family.jobTitles=out;QB.save(db);QB_toast('称号を保存しました');render()};
  document.getElementById('ratesave').onclick=()=>{const v=parseFloat(document.getElementById('rate').value);if(!(v>0)){alert('ERR-002: 単価は正の数で入力してください');return}const db=QB.load();db.family.pointPerYen=v;QB.save(db);QB_toast('ポイント単価を保存しました');render()};
  document.getElementById('resetbtn').onclick=()=>{
   const msgs=['ポイント・履歴・チャット等を初期化します。よろしいですか？（1/5）',

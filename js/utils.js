@@ -13,8 +13,8 @@
   doctor:{label:'ドクター',icon:'🩺',titles:['絆創膏使い','包帯巻き上手','ドクターの卵','研修医','ドクター']},
   foodie:{label:'食いしん坊',icon:'🍙',titles:['ちょい食べ','食いしん坊','大食らい','なんでも吸込む','カービィ']}
  };
- function levelOf(totalExp,job){const lv=Math.floor(totalExp/200)+1;const cur=totalExp%200;
-   const titles=(JOBS[job]||JOBS.adventurer).titles;
+ function levelOf(totalExp,job,custom){const lv=Math.floor(totalExp/200)+1;const cur=totalExp%200;
+   const titles=(custom&&custom[job]&&custom[job].length)?custom[job]:(JOBS[job]||JOBS.adventurer).titles;
    return{level:lv,cur,need:200,title:titles[Math.min(titles.length-1,Math.floor((lv-1)/20))]}}
  function boostedExp(base,percent){return Math.ceil(base*(1+percent/100))}
  function canChildEdit(dateStr){const t=today();return dateStr>=addDays(t,-1)&&dateStr<=addDays(t,1)}

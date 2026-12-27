@@ -20,7 +20,7 @@ const u=QB.guard(false);if(u){const db=QB.load(),me=db.users[u.uid];
      if(proxy){const n=document.createElement('p');n.className='muted';n.textContent='※代行中はジョブを変更できません';jobbox.appendChild(n)}
      for(const[key,job]of Object.entries(QB_U.JOBS)){
        const exp=(key===cur)?ch.totalExp:((ch.jobExp||{})[key]||0);
-       const lv=QB_U.levelOf(exp,key);
+       const lv=QB_U.levelOf(exp,key,db.family.jobTitles);
        const b=document.createElement('button');
        b.className='btn '+(key===cur?'':'sub');
        b.style.cssText='width:100%;margin:4px 0;text-align:left';
