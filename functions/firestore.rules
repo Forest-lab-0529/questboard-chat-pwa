@@ -44,7 +44,7 @@ service cloud.firestore {
     }
 
     match /qb_families/main {
-      allow get: if qbInvited();
+      allow get: if qbInvited() || qbOldAdmin();
       allow list: if false;
       // 新規初期化（migrate.htmlのテスト用）: まだ無い時だけ、自分のメールを
       // bootstrapEmail として作成できる
@@ -55,7 +55,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /invites/{email} {
-        allow get, list: if qbInvited();
+        allow get, list: if qbInvited() || qbOldAdmin();
         // 管理者は招待の作成・変更・墓標化ができる。
         // 初期化直後は、bootstrapEmail 本人が自分の管理者招待を作れる
         allow create: if qbAdmin() || qbOldAdmin()
