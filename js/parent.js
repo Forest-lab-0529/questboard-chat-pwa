@@ -101,13 +101,14 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
   const qzl=document.getElementById('quizlist');qzl.replaceChildren();
   Object.values(db.family.children).forEach(c2=>(c2.quizClaims||[]).filter(c=>c.status==='pending').forEach(c=>{const d=document.createElement('div');d.className='row';const cdt=c.createdAt?new Date(c.createdAt):null;
-   d.innerHTML=`<span>${c2.displayName}: 🎓 ${QB_U.esc(c.subjectLabel||c.subject)} 全問正解 ${yen(c.points||30)}<br><small class="muted">📝 申請日時: ${cdt?cdt.getFullYear()+'/'+(cdt.getMonth()+1)+'/'+cdt.getDate()+' '+cdt.getHours()+':'+String(cdt.getMinutes()).padStart(2,'0'):'記録なし'}（${QB_U.esc(c.date||'')}分）</small></span>`;
-   const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewQuiz(c2.uid,c.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>{if(confirm('「'+(c.subjectLabel||c.subject)+' 全問正解」の申請を却下しますか？'))reviewQuiz(c2.uid,c.id,false)};d.append(b1,b2);qzl.appendChild(d)}));
+   const nth=(c2.quizClaims||[]).filter(x=>x.subject===c.subject&&x.date===c.date&&(x.status==='pending'||x.status==='approved')).length;
+   d.innerHTML=`<span>${c2.displayName}: 🎓 ${QB_U.esc(c.subjectLabel||c.subject)} 全問正解（${c.score||15}/${c.total||15}）${yen(c.points||30)}<br><small class="muted">📝 申請日時: ${cdt?cdt.getFullYear()+'/'+(cdt.getMonth()+1)+'/'+cdt.getDate()+' '+cdt.getHours()+':'+String(cdt.getMinutes()).padStart(2,'0'):'記録なし'}（${QB_U.esc(c.date||'')}分・この教科は当日${nth}/2件）</small></span>`;
+   const b1=document.createElement('button');b1.className='btn ok';b1.textContent='✓ 承認';b1.onclick=()=>reviewQuiz(c2.uid,c.id,true);const b2=document.createElement('button');b2.className='btn reject';b2.textContent='✕ 却下';b2.onclick=()=>{if(confirm('「'+(c.subjectLabel||c.subject)+' 全問正解」の申請を却下しますか？'))reviewQuiz(c2.uid,c.id,false)};d.append(b1,b2);qzl.appendChild(d)}));
   if(!qzl.children.length)qzl.innerHTML='<p class="muted">承認待ちのクイズ申請はありません</p>';
   const qal=document.getElementById('quizapprovedlist');qal.replaceChildren();
   Object.values(db.family.children).forEach(c2=>[...(c2.quizClaims||[])].filter(c=>c.status==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(c=>{
    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: 🎓 ${QB_U.esc(c.subjectLabel||c.subject)} 全問正解 ${yen(c.points||30)}${c.reviewedByName?'（承認: '+QB_U.esc(c.reviewedByName)+'）':''}</span>`;
-   const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelQuiz(c2.uid,c.id);d.appendChild(b);qal.appendChild(d)}));
+   const b=document.createElement('button');b.className='btn reject';b.textContent='✕ 取消';b.onclick=()=>cancelQuiz(c2.uid,c.id);d.appendChild(b);qal.appendChild(d)}));
   const il=document.getElementById('ilist');il.replaceChildren();
   Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.className='row';
    d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;

@@ -153,3 +153,10 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 .cl-item.done{border-color:#D1D5DB;background:#F3F4F6;color:#9CA3AF;text-decoration:line-through}
 .cl-item.done .box{border-color:#16A34A;background:#DCFCE7}
 .cl-close{font-size:28px;background:none;border:none;cursor:pointer;padding:8px}
+
+/* クイズ承認: 他の承認リストと同じ大きさ・承認/却下の見分け */
+#quizlist .row>span{flex:0 0 62%}
+#quizapprovedlist .row>span{flex:0 0 78%}
+#quizlist .row .btn,#quizapprovedlist .row .btn{flex:1;padding:7px 4px;font-size:12px}
+.btn.ok{background:var(--ok)}
+.btn.reject{background:#fff;color:var(--danger);border:2px solid var(--danger)}
