@@ -1,8 +1,9 @@
 /* 五教科クイズ連携: 全問正解の申請を受け付けるページ。
    クイズ側から index.html?quiz=1&subject=..&score=15&total=15&date=..&nonce=..
    で遷移してきて、ログイン後にここへ来る。申請を登録したらクイズへ戻る。
-   ポイントが入るのは親管理画面で承認されたとき（申請制）。
-   上限: 1教科につき1日2回まで（承認待ち＋承認済みで数える。却下は数えない）。 */
+   申請した時点で自動承認され、その場でポイントが入る。
+   親管理画面では履歴確認と却下（取消）ができる。
+   上限: 1教科につき1日2回まで（承認済みで数える。却下は数えない）。 */
 (function(){
  const u=QB.guard(false);if(!u)return;
  const SUBJECTS={kokugo:'国語',sansu:'算数',rika:'理科',shakai:'社会',eigo:'英語',pref:'都道府県'};
@@ -32,7 +33,7 @@
  const label=SUBJECTS[subject];
  const existing=child.quizClaims.find(c=>c.id===nonce);
  if(existing){
-   show('<p>✅ この全問正解は、もう申請済みだよ（'+QB_U.esc(label)+'）。<br>親の承認を待ってね！</p>');
+   show('<p>✅ この全問正解は、もう申請済みだよ（'+QB_U.esc(label)+'）。<br>'+(existing.status==='rejected'?'この申請は却下されているよ。':POINTS+'pt 入っているよ！')+'</p>');
    backButton('クイズに戻る',true);return;
  }
  const used=child.quizClaims.filter(c=>c.subject===subject&&c.date===date&&c.status!=='rejected').length;
@@ -41,7 +42,7 @@
    backButton('クイズに戻る',false);return;
  }
  show('<p style="font-size:18px">🎉 <b>'+QB_U.esc(child.displayName)+'</b>、<b>'+QB_U.esc(label)+'</b> で全問正解！</p>'+
-   '<p>申請すると、親が承認したときに <b>'+POINTS+'pt</b>（EXP・モンスターへのダメージも同数）が入るよ。<br>'+
+   '<p>申請すると、自動で <b>'+POINTS+'pt</b>（EXP・モンスターへのダメージも同数）が入るよ。<br>'+
    '今日の'+QB_U.esc(label)+'の申請は '+used+' / '+DAILY_LIMIT+' 回だよ。</p>');
  const send=document.createElement('button');send.className='btn';send.style.width='100%';
  send.textContent='申請する（'+POINTS+'pt）';
@@ -56,12 +57,14 @@
      show('<p>🎓 <b>'+QB_U.esc(label)+'</b> は、今日もう'+DAILY_LIMIT+'回申請済みだよ。明日また挑戦してね！</p>');
      backButton('クイズに戻る',false);return;
    }
-   ch2.quizClaims.unshift({id:nonce,subject,subjectLabel:label,date,score,total,
-     points:POINTS,status:'pending',createdAt:Date.now(),createdByUid:u.uid});
+   const claim={id:nonce,subject,subjectLabel:label,date,score,total,
+     points:POINTS,status:'pending',createdAt:Date.now(),createdByUid:u.uid};
+   ch2.quizClaims.unshift(claim);
+   QB.grantQuiz(db2,ch2,claim,u.uid,'自動承認'); // 申請＝自動承認
    QB.save(db2);
    // 同期をできるだけ待ってから戻る（オフライン時は端末保存のまま戻り、復帰時に送られる）
    try{if(window.QB_flushUpload)await Promise.race([QB_flushUpload(),new Promise(r=>setTimeout(r,5000))])}catch(e){}
-   show('<p style="font-size:20px">✅ 申請できたよ！</p><p>親が承認したら '+POINTS+'pt 入るよ。クイズに戻るね…</p>');
+   show('<p style="font-size:20px">✅ 申請できたよ！</p><p>'+POINTS+'pt 入ったよ。クイズに戻るね…</p>');
    backButton('今すぐクイズに戻る',true);
    setTimeout(()=>{location.href=backUrl(true)},1600);
  };

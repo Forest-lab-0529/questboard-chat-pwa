@@ -56,8 +56,8 @@
            jobs.push(show('🤝 お手伝い申請',ch.displayName+'「'+h.title+'」希望'+h.requestedPoints+'pt','parent.html'));
        const oldQuiz=new Set((oldCh?oldCh.quizClaims||[]:[]).map(c=>c.id));
       for(const c of ch.quizClaims||[])
-        if(!oldQuiz.has(c.id)&&c.status==='pending')
-          jobs.push(show('🎓 クイズ全問正解の申請',ch.displayName+'「'+(c.subjectLabel||c.subject)+'」'+(c.points||30)+'pt','parent.html'));
+        if(!oldQuiz.has(c.id)&&c.status==='approved')
+          jobs.push(show('🎓 クイズ全問正解（自動承認）',ch.displayName+'「'+(c.subjectLabel||c.subject)+'」'+(c.points||30)+'pt入りました','parent.html'));
       const oldOrd=new Set((oldCh?oldCh.rewardOrders:[]).map(o=>o.id));
        for(const o of ch.rewardOrders||[])
          if(!oldOrd.has(o.id)&&o.status==='pending')

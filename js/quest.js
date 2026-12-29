@@ -60,12 +60,14 @@ if(u){const U=QB_U;let dateStr=U.today();
      return null})()}));
   // 承認済みお手伝いも表示
   for(const h of child.helpRequests.filter(h=>h.approvalStatus==='approved'&&h.targetDate===dateStr)){const rt=h.createdAt?new Date(h.createdAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'help-'+h.id,title:'🤝 '+h.title,scheduledTime:h.scheduledTime||fb,scheduledEndTime:'',done:true,help:true,points:h.approvedPoints,appliedAt:h.createdAt||null,approvedAt:h.reviewedAt||null,memo:h.memo||''})}
+  // 承認済みクイズ全問正解も表示
+  for(const c of (child.quizClaims||[]).filter(c=>c.status==='approved'&&c.date===dateStr)){const rt=c.createdAt?new Date(c.createdAt):null;const fb=rt?String(rt.getHours()).padStart(2,'0')+':'+String(rt.getMinutes()).padStart(2,'0'):'';items.push({id:'quiz-'+c.id,title:'🎓 '+(c.subjectLabel||c.subject)+' 全問正解',scheduledTime:fb,scheduledEndTime:'',done:true,quiz:true,points:c.points||30,appliedAt:c.createdAt||null,approvedAt:c.reviewedAt||null,score:c.score||15,total:c.total||15,reviewedByName:c.reviewedByName||''})}
   const{placed,untimed}=U.layoutSchedule(items);
-  const qcard=(it,inTimeline)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
+  const qcard=(it,inTimeline)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.quiz?' quiz-done':it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
    t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
-   if(!it.help){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');const hasList=it.checklist&&it.checklist.length;
+   if(!it.help&&!it.quiz){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');const hasList=it.checklist&&it.checklist.length;
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
      btn.textContent=inTimeline?(it.done?'✅ '+doneN+'/'+it.checklist.length:'📋 '+doneN+'/'+it.checklist.length):(it.done?'✅ 全部できた！（見直す）':'📋 チェックリスト '+doneN+'/'+it.checklist.length);
      btn.onclick=()=>openChecklist(it);}
@@ -127,18 +129,19 @@ if(u){const U=QB_U;let dateStr=U.today();
   const rows=[
    ['⏰ 時間',it.scheduledTime?(it.scheduledTime+(it.scheduledEndTime?' 〜 '+it.scheduledEndTime:'')):'時間未定'],
    ['🪙 報酬',it.points+' pt'],
-   ['📌 種別',(it.help?'お手伝い':typeLabel)+(it.commonId?(it.commonMode==='first'?'・共通（先着）':'・共通（全員）'):'')],
+   ['📌 種別',(it.quiz?'クイズ全問正解':it.help?'お手伝い':typeLabel)+(it.commonId?(it.commonMode==='first'?'・共通（先着）':'・共通（全員）'):'')],
    ['✅ 状態',it.takenBy?it.takenBy+' がクリア済み':it.done?'クリア済み':'まだ'],
   ];
   const fmtTs=ts=>{if(!ts)return'記録なし';const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  if(it.help){rows.push(['📝 申請日時',fmtTs(it.appliedAt)]);rows.push(['✅ 承認日時',fmtTs(it.approvedAt)]);if(it.memo)rows.push(['💬 メモ',it.memo])}
+  if(it.quiz){rows.push(['🎓 得点',it.score+'/'+it.total]);rows.push(['📝 申請日時',fmtTs(it.appliedAt)]);rows.push(['✅ 承認',fmtTs(it.approvedAt)+(it.reviewedByName?'（'+it.reviewedByName+'）':'')])}
+  else if(it.help){rows.push(['📝 申請日時',fmtTs(it.appliedAt)]);rows.push(['✅ 承認日時',fmtTs(it.approvedAt)]);if(it.memo)rows.push(['💬 メモ',it.memo])}
   else if(it.done)rows.push(['🕐 実行済み日時',fmtTs(it.completedAt)]);
   else if(it.takenBy)rows.push(['🕐 実行済み日時',fmtTs(it.takenAt)]);
   if(it.checklist&&it.checklist.length)rows.push(['📋 チェック項目',it.checklist.map((c,i)=>((it.checkState&&it.checkState[i])?'✅ ':'⬜ ')+c).join('\n')]);
   const h=document.createElement('h2');h.textContent=it.title;h.style.marginTop='0';box.appendChild(h);
   for(const[k,v]of rows){const p=document.createElement('p');p.style.cssText='margin:10px 0;white-space:pre-line';
     const b=document.createElement('b');b.textContent=k+'：';p.appendChild(b);p.appendChild(document.createTextNode(v));box.appendChild(p)}
-  if(!it.help&&!it.takenBy){
+  if(!it.help&&!it.quiz&&!it.takenBy){
     const act=document.createElement('button');act.className='btn';
     act.textContent=(it.checklist&&it.checklist.length)?(it.done?'チェックリストを見直す':'チェックリストを開く'):(it.done?'実行済みを取り消す':'実行済みにする');
     act.style.cssText='width:100%;margin-top:12px';

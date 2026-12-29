@@ -162,5 +162,16 @@
  }
  function commonClearedBy(db,dateStr,quest,selfUid){if(!quest.commonId||quest.commonMode!=='first')return null;
    for(const other of Object.values(db.family.children)){if(other.uid===selfUid)continue;const oq=other.quests.find(x=>x.commonId===quest.commonId);if(oq&&(other.dailyLogs[dateStr]||{completedQuestIds:[]}).completedQuestIds.includes(oq.id))return other.displayName}return null}
- window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,setChecklist,resetData,createChild,switchJob};
+ // --- クイズ全問正解の付与（自動承認・親承認で共通） ---
+ function grantQuiz(db,ch,c,byUid,byName){
+  const pts=c.points||30;const prog=monsterProgress(db,ch,c.date||U.today());const set=db.family.battleSettings;
+  const exp=prog.isDefeated?U.boostedExp(pts,set.postDefeatExpBoostPercent):pts;
+  c.status='approved';c.reviewedByUid=byUid;c.reviewedByName=byName;c.reviewedAt=Date.now();
+  c.awardedExp=exp;c.periodKey=prog.periodKey;
+  ch.currentPoints+=pts;ch.totalExp+=exp;ch.jobExp=ch.jobExp||{};ch.jobExp[ch.currentJob||'adventurer']=ch.totalExp;
+  prog.damageDealt+=exp;
+  if(!prog.isDefeated&&prog.damageDealt>=prog.maxHp){prog.isDefeated=true;prog.defeatedAt=Date.now();prog.bonusAwarded=true;ch.currentPoints+=set.defeatBonusPoints;ledger(ch,'monster_defeat','モンスター討伐特別報酬: '+prog.monsterName,set.defeatBonusPoints,0)}
+  ledger(ch,'quiz','クイズ全問正解: '+(c.subjectLabel||c.subject),pts,exp);
+ }
+ window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,setChecklist,resetData,createChild,switchJob,grantQuiz};
 })();

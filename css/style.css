@@ -160,3 +160,5 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 #quizlist .row .btn,#quizapprovedlist .row .btn{flex:1;padding:7px 4px;font-size:12px}
 .btn.ok{background:var(--ok)}
 .btn.reject{background:#fff;color:var(--danger);border:2px solid var(--danger)}
+
+.qcard.quiz-done{background:#EDE9FE;border-color:#8B5CF6;text-decoration:none}

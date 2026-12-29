@@ -11,7 +11,8 @@ function run(search,claims){
   global.QB_U={today:()=>'2026-12-29',addDays:(s,n)=>'2026-12-28',esc:s=>String(s)};
   global.QB={guard:()=>({uid:'c1',email:'kid@example.com',role:'member'}),
     load:()=>JSON.parse(JSON.stringify(db)),save:d=>{db.family=d.family},
-    childIdFor:()=>'c1'};
+    childIdFor:()=>'c1',
+    grantQuiz:(db2,ch,c,byUid,byName)=>{c.status='approved';c.reviewedByName=byName;ch.currentPoints=(ch.currentPoints||0)+c.points}};
   eval(src);
   return {db,body,buttons};
 }
@@ -24,7 +25,8 @@ const base='?quiz=1&subject=kokugo&score=15&total=15&date=2026-12-29&nonce=nonce
   assert.ok(send,'send button');
   await send.onclick();
   assert.strictEqual(r.db.family.children.c1.quizClaims.length,1);
-  assert.strictEqual(r.db.family.children.c1.quizClaims[0].status,'pending');
+  assert.strictEqual(r.db.family.children.c1.quizClaims[0].status,'approved'); // 自動承認
+  assert.strictEqual(r.db.family.children.c1.currentPoints,30);
   assert.strictEqual(r.db.family.children.c1.quizClaims[0].points,30);
   console.log('ok - perfect score can claim');
   // 2. 同じnonceは二重申請できない
