@@ -28,7 +28,7 @@
  items.push(['mypage.html','👤','マイページ']);
  const nav=document.createElement('nav');nav.className='bottom';
  let pending=0,unread=0;{const db=window.QB.load();
-  if(u.role==='admin')for(const ch of Object.values(db.family.children)){pending+=ch.rewardOrders.filter(o=>o.status==='pending').length;pending+=ch.helpRequests.filter(x=>x.approvalStatus==='pending').length}
+  if(u.role==='admin')for(const ch of Object.values(db.family.children)){pending+=ch.rewardOrders.filter(o=>o.status==='pending').length;pending+=ch.helpRequests.filter(x=>x.approvalStatus==='pending').length;pending+=(ch.quizClaims||[]).filter(x=>x.status==='pending').length}
   for(const r of db.rooms){const last=r.messages[r.messages.length-1];if(last&&last.senderId!==u.uid&&(+localStorage.getItem('qb_read_'+r.id+'_'+u.uid)||0)<r.lastMessageAt)unread++}}
  nav.innerHTML=items.map(([h,i,t,c])=>`<a href="${h}" class="${c||''} ${page===h?'active':''}">${c?`<span class="orb">${i}</span>${t}`:`<span class="navicon">${i}</span>${t}`}${(h==='parent.html'&&pending)||(h==='rooms.html'&&unread)?'<span class="navbadge">!</span>':''}</a>`).join('');
  document.body.appendChild(nav);

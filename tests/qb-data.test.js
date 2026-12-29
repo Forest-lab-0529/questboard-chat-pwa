@@ -162,4 +162,25 @@ test('no change no writes',()=>{
   assert.strictEqual(plan.guards.length,0);
 });
 
+// 8. クイズ申請: 往復変換と承認ステータス変更のガード
+test('quiz claim roundtrip and status guard',()=>{
+  const base=sampleDb();
+  base.family.children.c1.quizClaims=[{id:'nonce-12345678',subject:'kokugo',subjectLabel:'国語',
+    date:'2026-12-29',score:15,total:15,points:30,status:'pending',createdAt:20}];
+  const back=D.docsToDb(D.dbToDocs(base));
+  assert.strictEqual(back.family.children.c1.quizClaims.length,1);
+  assert.strictEqual(back.family.children.c1.quizClaims[0].status,'pending');
+  assert.deepStrictEqual(back.family.children.c2.quizClaims,[]);
+  const baseDocs=D.dbToDocs(base);
+  const a=clone(base);
+  a.family.children.c1.quizClaims[0].status='approved';
+  a.family.children.c1.currentPoints+=30;a.family.children.c1.totalExp+=30;
+  const plan=D.planUpload(baseDocs,a);
+  const g=plan.guards.find(x=>x.kind==='quizStatus');
+  assert.ok(g,'quizStatus guard exists');
+  assert.strictEqual(g.from,'pending');assert.strictEqual(g.to,'approved');
+  assert.strictEqual(g.childId,'c1');assert.strictEqual(g.claimId,'nonce-12345678');
+  assert.ok(plan.writes.some(w=>w.path.endsWith('/children/c1/quizClaims/nonce-12345678')));
+});
+
 console.log('\n'+passed+' tests passed');

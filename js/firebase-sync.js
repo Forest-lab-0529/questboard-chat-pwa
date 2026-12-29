@@ -90,7 +90,7 @@
    await grab(D.FAM+'/monsters');await grab(D.FAM+'/commonClaims');
    const childIds=await grab(D.FAM+'/children');
    for(const cid of childIds)
-     for(const sub of['quests','dailyLogs','rewards','rewardOrders','helpRequests','pointLedgers','monsterProgress'])
+     for(const sub of['quests','dailyLogs','rewards','rewardOrders','helpRequests','pointLedgers','quizClaims','monsterProgress'])
        await grab(D.FAM+'/children/'+cid+'/'+sub);
    const roomIds=await grab(D.FAM+'/rooms');
    for(const rid of roomIds){
@@ -153,7 +153,7 @@
      for(const cid of childIds){
        if(childSubs.has(cid))continue;
        const subs=[];
-       for(const sub of['quests','dailyLogs','rewards','rewardOrders','helpRequests','pointLedgers','monsterProgress'])
+       for(const sub of['quests','dailyLogs','rewards','rewardOrders','helpRequests','pointLedgers','quizClaims','monsterProgress'])
          subs.push(watch(D.FAM+'/children/'+cid+'/'+sub));
        childSubs.set(cid,subs);
      }
@@ -367,7 +367,7 @@
          if(!log||!(log.completedQuestIds||[]).includes(g.questId)){
            adj(g.childId,g.points,g.exp); // 既に取消済み＝差し戻し済み
          }
-       }else if(g.kind==='helpStatus'||g.kind==='orderStatus'){
+       }else if(g.kind==='helpStatus'||g.kind==='orderStatus'||g.kind==='quizStatus'){
          const doc=reads.get(g.path);
          const curStatus=g.kind==='helpStatus'?(doc&&doc.approvalStatus):(doc&&doc.status);
          if(doc&&curStatus!==g.from){

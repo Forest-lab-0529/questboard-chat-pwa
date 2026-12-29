@@ -17,9 +17,9 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
  function render(){const db=QB.load();
   const ch=child(db);
   {const ab=document.getElementById('alertbar');ab.replaceChildren();
-   let po=0,ph=0;for(const c2 of Object.values(db.family.children)){po+=c2.rewardOrders.filter(o=>o.status==='pending').length;ph+=c2.helpRequests.filter(x=>x.approvalStatus==='pending').length}
-   if(po||ph){const b=document.createElement('button');b.className='alertbar';b.textContent=`⚠️ 確認が必要です: ${po?`ご褒美の交換申請 ${po}件`:''}${po&&ph?' / ':''}${ph?`お手伝い承認待ち ${ph}件`:''}（タップで移動）`;
-     b.onclick=()=>document.getElementById(po?'orders-card':'help-card').scrollIntoView({behavior:'smooth'});ab.appendChild(b)}}
+   let po=0,ph=0,pq=0;for(const c2 of Object.values(db.family.children)){po+=c2.rewardOrders.filter(o=>o.status==='pending').length;ph+=c2.helpRequests.filter(x=>x.approvalStatus==='pending').length;pq+=(c2.quizClaims||[]).filter(x=>x.status==='pending').length}
+   if(po||ph||pq){const b=document.createElement('button');b.className='alertbar';b.textContent=`⚠️ 確認が必要です: ${[po?`ご褒美の交換申請 ${po}件`:'',ph?`お手伝い承認待ち ${ph}件`:'',pq?`クイズ承認待ち ${pq}件`:''].filter(Boolean).join(' / ')}（タップで移動）`;
+     b.onclick=()=>document.getElementById(po?'orders-card':ph?'help-card':'quiz-card').scrollIntoView({behavior:'smooth'});ab.appendChild(b)}}
   document.getElementById('childpoints').textContent=`${ch.displayName} の現在残高: ${yen(ch.currentPoints)}（${ch.currentPoints}pt・累計EXP ${ch.totalExp}）`;
   document.getElementById('bonus').value=db.family.battleSettings.defeatBonusPoints/rate();document.getElementById('rate').value=rate();
   {const jt=document.getElementById('jobtitles');jt.replaceChildren();
@@ -99,6 +99,15 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
   Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
    const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
+  const qzl=document.getElementById('quizlist');qzl.replaceChildren();
+  Object.values(db.family.children).forEach(c2=>(c2.quizClaims||[]).filter(c=>c.status==='pending').forEach(c=>{const d=document.createElement('div');d.className='row';const cdt=c.createdAt?new Date(c.createdAt):null;
+   d.innerHTML=`<span>${c2.displayName}: 🎓 ${QB_U.esc(c.subjectLabel||c.subject)} 全問正解 ${yen(c.points||30)}<br><small class="muted">📝 申請日時: ${cdt?cdt.getFullYear()+'/'+(cdt.getMonth()+1)+'/'+cdt.getDate()+' '+cdt.getHours()+':'+String(cdt.getMinutes()).padStart(2,'0'):'記録なし'}（${QB_U.esc(c.date||'')}分）</small></span>`;
+   const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewQuiz(c2.uid,c.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>{if(confirm('「'+(c.subjectLabel||c.subject)+' 全問正解」の申請を却下しますか？'))reviewQuiz(c2.uid,c.id,false)};d.append(b1,b2);qzl.appendChild(d)}));
+  if(!qzl.children.length)qzl.innerHTML='<p class="muted">承認待ちのクイズ申請はありません</p>';
+  const qal=document.getElementById('quizapprovedlist');qal.replaceChildren();
+  Object.values(db.family.children).forEach(c2=>[...(c2.quizClaims||[])].filter(c=>c.status==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(c=>{
+   const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: 🎓 ${QB_U.esc(c.subjectLabel||c.subject)} 全問正解 ${yen(c.points||30)}${c.reviewedByName?'（承認: '+QB_U.esc(c.reviewedByName)+'）':''}</span>`;
+   const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelQuiz(c2.uid,c.id);d.appendChild(b);qal.appendChild(d)}));
   const il=document.getElementById('ilist');il.replaceChildren();
   Object.entries(db.allowed).forEach(([em,v])=>{const d=document.createElement('div');d.className='row';
    d.innerHTML=`<span>${QB_U.esc(em)} (${v.role})</span>`;
@@ -137,6 +146,25 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
  function reviewHelp(cid,hid,ok){const db=QB.load(),ch=db.family.children[cid],h=ch.helpRequests.find(x=>x.id===hid);if(!h||h.approvalStatus!=='pending')return;
   h.approvalStatus=ok?'approved':'rejected';h.reviewedByUid=u.uid;h.reviewedByName=u.displayName;h.reviewedAt=Date.now();
   if(ok){h.approvedPoints=h.requestedPoints;ch.currentPoints+=h.approvedPoints;ch.totalExp+=h.approvedPoints;QB.ledger(ch,'help','お手伝い承認: '+h.title,h.approvedPoints,h.approvedPoints)}QB.save(db);render()}
+ function reviewQuiz(cid,claimId,ok){const db=QB.load(),ch=db.family.children[cid],c=(ch.quizClaims||[]).find(x=>x.id===claimId);if(!c||c.status!=='pending')return;
+  c.status=ok?'approved':'rejected';c.reviewedByUid=u.uid;c.reviewedByName=u.displayName;c.reviewedAt=Date.now();
+  if(ok){const pts=c.points||30;const today=QB_U.today();const prog=QB.monsterProgress(db,ch,today);const set=db.family.battleSettings;
+   const exp=prog.isDefeated?QB_U.boostedExp(pts,set.postDefeatExpBoostPercent):pts;
+   c.awardedExp=exp;c.periodKey=prog.periodKey;
+   ch.currentPoints+=pts;ch.totalExp+=exp;ch.jobExp=ch.jobExp||{};ch.jobExp[ch.currentJob||'adventurer']=ch.totalExp;
+   prog.damageDealt+=exp;
+   if(!prog.isDefeated&&prog.damageDealt>=prog.maxHp){prog.isDefeated=true;prog.defeatedAt=Date.now();prog.bonusAwarded=true;ch.currentPoints+=set.defeatBonusPoints;QB.ledger(ch,'monster_defeat','モンスター討伐特別報酬: '+prog.monsterName,set.defeatBonusPoints,0)}
+   QB.ledger(ch,'quiz','クイズ全問正解: '+(c.subjectLabel||c.subject),pts,exp)}
+  QB.save(db);render()}
+ function cancelQuiz(cid,claimId){if(!confirm('承認を取り消して却下扱いにしますか？付与したポイントも取り下げます。'))return;
+  const db=QB.load(),ch=db.family.children[cid],c=(ch.quizClaims||[]).find(x=>x.id===claimId);if(!c||c.status!=='approved')return;
+  const pts=c.points||30,exp=c.awardedExp||pts;c.status='rejected';c.reviewedByUid=u.uid;c.reviewedByName=u.displayName;c.reviewedAt=Date.now();
+  ch.currentPoints-=pts; /* 使用済みでもマイナス表示を許容 */ ch.totalExp=Math.max(0,ch.totalExp-exp);
+  ch.jobExp=ch.jobExp||{};ch.jobExp[ch.currentJob||'adventurer']=ch.totalExp;
+  const prog=c.periodKey?ch.monsterProgress[c.periodKey]:null;const set=db.family.battleSettings;
+  if(prog){const wasDefeated=prog.isDefeated;prog.damageDealt=Math.max(0,prog.damageDealt-exp);
+   if(wasDefeated&&prog.damageDealt<prog.maxHp){prog.isDefeated=false;prog.defeatedAt=null;if(prog.bonusAwarded){ch.currentPoints-=set.defeatBonusPoints;QB.ledger(ch,'monster_defeat','討伐取消による特別ポイント差し戻し',-set.defeatBonusPoints,0);prog.bonusAwarded=false}}}
+  QB.ledger(ch,'quiz','クイズ承認取消: '+(c.subjectLabel||c.subject),-pts,-exp);QB.save(db);render()}
  document.getElementById('qtarget').onchange=e=>{document.getElementById('qmodewrap').style.display=e.target.value==='all'?'block':'none'};
  document.getElementById('qadd').onclick=()=>{const t=document.getElementById('qtitle').value.trim(),p=toPt(parseFloat(document.getElementById('qpoints').value)||0);if(!t||t.length>40||!(p>=1&&p<=500)){alert('ERR-002: クエスト名1〜40文字、報酬は円で入力してください');return}
   // 突発で日時を手入力していない場合は、追加ボタンを押した時点の現在時刻に合わせ直す

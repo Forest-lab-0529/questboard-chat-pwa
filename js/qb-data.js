@@ -8,7 +8,7 @@
      monsters/{id}                敵（sortOrder付き）
      children/{childId}           子ども本体（残高・EXP・ジョブ等。残高の正はここ）
        quests/{id} dailyLogs/{date} rewards/{id} rewardOrders/{id}
-       helpRequests/{id} pointLedgers/{id} monsterProgress/{periodKey}
+       helpRequests/{id} pointLedgers/{id} quizClaims/{id} monsterProgress/{periodKey}
      rooms/{roomId}               ルーム本体
        messages/{id}              1メッセージ1ドキュメント
      commonClaims/{date}_{commonId} 共通クエスト先着の取り合い記録（同期層専用） */
@@ -27,7 +27,7 @@
 
  const CHILD_SCALARS=['uid','displayName','avatarColor','photoURL','updatedAt',
    'currentPoints','totalExp','jobExp','currentJob'];
- const CHILD_SUBS=['quests','rewards','rewardOrders','helpRequests','pointLedgers'];
+ const CHILD_SUBS=['quests','rewards','rewardOrders','helpRequests','pointLedgers','quizClaims'];
 
  function dbToDocs(db){
    const docs={};
@@ -94,7 +94,7 @@
        const cid=p[1];
        if(!db.family.children[cid])
          db.family.children[cid]={uid:cid,quests:[],dailyLogs:{},rewards:[],
-           rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}};
+           rewardOrders:[],helpRequests:[],pointLedgers:[],quizClaims:[],monsterProgress:{}};
        const ch=db.family.children[cid];
        if(p.length===2)Object.assign(ch,clone(data));
        else if(p[2]==='dailyLogs')ch.dailyLogs[p[3]]=clone(data);
@@ -112,6 +112,7 @@
    for(const ch of Object.values(db.family.children)){
      ch.quests.sort(bySort);ch.rewards.sort(bySort);
      ch.rewardOrders.sort(byCreatedDesc);ch.helpRequests.sort(byCreatedDesc);
+    ch.quizClaims=(ch.quizClaims||[]).sort(byCreatedDesc);
      ch.pointLedgers.sort(byCreatedDesc);
      ch.pointLedgers=ch.pointLedgers.slice(0,100); // 従来どおり履歴は直近100件表示
      ch.jobExp=ch.jobExp||{};ch.currentJob=ch.currentJob||'adventurer';
@@ -145,6 +146,9 @@
      const b=baseDocs[path],l=localDocs[path];
      if(b&&l&&same(b,l))continue;
      const seg=path.slice(FAM.length+1).split('/');
+     // この版が知らない子サブコレクション（将来追加分）は触らない・消さない
+     if(seg[0]==='children'&&seg.length>2&&
+        ![...CHILD_SUBS,'dailyLogs','monsterProgress'].includes(seg[2]))continue;
      if(!l){ // 削除
        const isLedger=seg[0]==='children'&&seg[2]==='pointLedgers';
        const isMessage=seg[0]==='rooms'&&seg[2]==='messages';
@@ -198,6 +202,9 @@
      if(seg[0]==='children'&&seg[2]==='rewardOrders'&&b.status!==l.status)
        guards.push({kind:'orderStatus',path,childId:seg[1],orderId:seg[3],
          from:b.status,to:l.status});
+     if(seg[0]==='children'&&seg[2]==='quizClaims'&&b.status!==l.status)
+       guards.push({kind:'quizStatus',path,childId:seg[1],claimId:seg[3],
+         from:b.status,to:l.status});
    }
    return{writes,guards,localDocs};
  }
@@ -230,6 +237,9 @@
    const paths=new Set([...Object.keys(baseDocs),...Object.keys(localDocs)]);
    for(const path of paths){
      if(path.startsWith(FAM+'/commonClaims/'))continue;
+     const seg=path.slice(FAM.length+1).split('/');
+     if(seg[0]==='children'&&seg.length>2&&
+        ![...CHILD_SUBS,'dailyLogs','monsterProgress'].includes(seg[2]))continue;
      const b=baseDocs[path],l=localDocs[path];
      if(same(b,l))continue; // ローカル未変更 → リモート採用
      if(l)merged[path]=l;else delete merged[path];

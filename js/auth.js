@@ -20,6 +20,7 @@ document.getElementById('login').onclick=async()=>{
      await new Promise(r=>setTimeout(r,1600));
    }else{err.textContent='Firebaseログイン失敗: '+(ex.message||ex.code);QB.logout();return}
  }
- location.href=u.displayName?'quest.html':'setup.html';
+ const qp=new URLSearchParams(location.search);
+ location.href=(qp.get('quiz')==='1'&&u.displayName)?'quiz.html?'+qp.toString():(u.displayName?'quest.html':'setup.html');
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

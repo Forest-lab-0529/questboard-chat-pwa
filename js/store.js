@@ -11,7 +11,7 @@
    dailyLogs:{},rewards:[
     {id:uid(),title:'ゲーム30分延長券',costYen:10,costPoints:100,icon:'🎮',isActive:true,createdAt:Date.now()},
     {id:uid(),title:'アイス券',costYen:5,costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
-   rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}});
+   rewardOrders:[],helpRequests:[],pointLedgers:[],quizClaims:[],monsterProgress:{}});
   const db={allowed:{},users:{},
    family:{familyName:'マイファミリー',pointPerYen:10,pointRateV2:true,battleSettings:{defeatBonusPoints:100,postDefeatExpBoostPercent:20,updatedAt:Date.now()},
     monsters:[{id:'k1',name:'ワドルディ',icon:'assets/monsters/m01.png?v=101',description:'',maxHp:3000,sortOrder:1,isActive:true},{id:'k2',name:'ワドルドゥ',icon:'assets/monsters/m02.png?v=101',description:'',maxHp:3100,sortOrder:2,isActive:true},{id:'k3',name:'ゴルドー',icon:'assets/monsters/m03.png?v=101',description:'',maxHp:3200,sortOrder:3,isActive:true},{id:'k4',name:'ブロントバート',icon:'assets/monsters/m04.png?v=101',description:'',maxHp:3300,sortOrder:4,isActive:true},{id:'k5',name:'スカーフィ',icon:'assets/monsters/m05.png?v=101',description:'',maxHp:3400,sortOrder:5,isActive:true},{id:'k6',name:'ホットヘッド',icon:'assets/monsters/m06.png?v=101',description:'',maxHp:3500,sortOrder:6,isActive:true},{id:'k7',name:'チリー',icon:'assets/monsters/m07.png?v=101',description:'',maxHp:3600,sortOrder:7,isActive:true},{id:'k8',name:'ブルームハッター',icon:'assets/monsters/m08.png?v=101',description:'',maxHp:3700,sortOrder:8,isActive:true},{id:'k9',name:'カッティ',icon:'assets/monsters/m09.png?v=101',description:'',maxHp:3800,sortOrder:9,isActive:true},{id:'k10',name:'サーキブル',icon:'assets/monsters/m10.png?v=101',description:'',maxHp:3900,sortOrder:10,isActive:true},{id:'k11',name:'ナックルジョー',icon:'assets/monsters/m11.png?v=101',description:'',maxHp:4100,sortOrder:11,isActive:true},{id:'k12',name:'バグジー',icon:'assets/monsters/m12.png?v=101',description:'',maxHp:4200,sortOrder:12,isActive:true},{id:'k13',name:'ボンカース',icon:'assets/monsters/m13.png?v=101',description:'',maxHp:4300,sortOrder:13,isActive:true},{id:'k14',name:'ミスターフロスティ',icon:'assets/monsters/m14.png?v=101',description:'',maxHp:4400,sortOrder:14,isActive:true},{id:'k15',name:'クラッコ',icon:'assets/monsters/m15.png?v=101',description:'',maxHp:4500,sortOrder:15,isActive:true},{id:'k16',name:'ウィスピーウッズ',icon:'assets/monsters/m16.png?v=101',description:'',maxHp:4600,sortOrder:16,isActive:true},{id:'k17',name:'メタナイト',icon:'assets/monsters/m17.png?v=101',description:'',maxHp:4700,sortOrder:17,isActive:true},{id:'k18',name:'デデデ大王',icon:'assets/monsters/m18.png?v=101',description:'',maxHp:4800,sortOrder:18,isActive:true},{id:'k19',name:'マホロア',icon:'assets/monsters/m19.png?v=101',description:'',maxHp:4900,sortOrder:19,isActive:true},{id:'k20',name:'タランザ',icon:'assets/monsters/m20.png?v=101',description:'',maxHp:5000,sortOrder:20,isActive:true}],monsterSet:'kirby20v7',
@@ -22,7 +22,7 @@
  function resetData(db){
   for(const[id,ch]of Object.entries(db.family.children)){
     ch.currentPoints=0;ch.totalExp=0;ch.jobExp={};ch.currentJob='adventurer';ch.dailyLogs={};ch.rewardOrders=[];ch.helpRequests=[];
-    ch.pointLedgers=[];ch.monsterProgress={};
+    ch.pointLedgers=[];ch.quizClaims=[];ch.monsterProgress={};
   }
   for(const room of db.rooms){room.messages=[];room.lastMessageText='';room.lastMessageAt=0;room.readStatus={}}
   db.family.dataResetAt=Date.now();
@@ -41,7 +41,7 @@
     rewards:[
       {id:uid(),title:'ゲーム30分延長券',costYen:10,costPoints:100,icon:'🎮',isActive:true,createdAt:Date.now()},
       {id:uid(),title:'アイス券',costYen:5,costPoints:50,icon:'🍨',isActive:true,createdAt:Date.now()}],
-    rewardOrders:[],helpRequests:[],pointLedgers:[],monsterProgress:{}};
+    rewardOrders:[],helpRequests:[],pointLedgers:[],quizClaims:[],monsterProgress:{}};
   return id;
  }
  function switchJob(childUid,job){
@@ -55,6 +55,7 @@
  const KIRBY_MONSTERS=[{id:'k1',name:'ワドルディ',icon:'assets/monsters/m01.png?v=101',description:'',maxHp:3000,sortOrder:1,isActive:true},{id:'k2',name:'ワドルドゥ',icon:'assets/monsters/m02.png?v=101',description:'',maxHp:3100,sortOrder:2,isActive:true},{id:'k3',name:'ゴルドー',icon:'assets/monsters/m03.png?v=101',description:'',maxHp:3200,sortOrder:3,isActive:true},{id:'k4',name:'ブロントバート',icon:'assets/monsters/m04.png?v=101',description:'',maxHp:3300,sortOrder:4,isActive:true},{id:'k5',name:'スカーフィ',icon:'assets/monsters/m05.png?v=101',description:'',maxHp:3400,sortOrder:5,isActive:true},{id:'k6',name:'ホットヘッド',icon:'assets/monsters/m06.png?v=101',description:'',maxHp:3500,sortOrder:6,isActive:true},{id:'k7',name:'チリー',icon:'assets/monsters/m07.png?v=101',description:'',maxHp:3600,sortOrder:7,isActive:true},{id:'k8',name:'ブルームハッター',icon:'assets/monsters/m08.png?v=101',description:'',maxHp:3700,sortOrder:8,isActive:true},{id:'k9',name:'カッティ',icon:'assets/monsters/m09.png?v=101',description:'',maxHp:3800,sortOrder:9,isActive:true},{id:'k10',name:'サーキブル',icon:'assets/monsters/m10.png?v=101',description:'',maxHp:3900,sortOrder:10,isActive:true},{id:'k11',name:'ナックルジョー',icon:'assets/monsters/m11.png?v=101',description:'',maxHp:4100,sortOrder:11,isActive:true},{id:'k12',name:'バグジー',icon:'assets/monsters/m12.png?v=101',description:'',maxHp:4200,sortOrder:12,isActive:true},{id:'k13',name:'ボンカース',icon:'assets/monsters/m13.png?v=101',description:'',maxHp:4300,sortOrder:13,isActive:true},{id:'k14',name:'ミスターフロスティ',icon:'assets/monsters/m14.png?v=101',description:'',maxHp:4400,sortOrder:14,isActive:true},{id:'k15',name:'クラッコ',icon:'assets/monsters/m15.png?v=101',description:'',maxHp:4500,sortOrder:15,isActive:true},{id:'k16',name:'ウィスピーウッズ',icon:'assets/monsters/m16.png?v=101',description:'',maxHp:4600,sortOrder:16,isActive:true},{id:'k17',name:'メタナイト',icon:'assets/monsters/m17.png?v=101',description:'',maxHp:4700,sortOrder:17,isActive:true},{id:'k18',name:'デデデ大王',icon:'assets/monsters/m18.png?v=101',description:'',maxHp:4800,sortOrder:18,isActive:true},{id:'k19',name:'マホロア',icon:'assets/monsters/m19.png?v=101',description:'',maxHp:4900,sortOrder:19,isActive:true},{id:'k20',name:'タランザ',icon:'assets/monsters/m20.png?v=101',description:'',maxHp:5000,sortOrder:20,isActive:true}];
  function load(){try{const d=JSON.parse(localStorage.getItem(KEY));
    if(d&&d.family){
+     for(const ch of Object.values(d.family.children||{}))if(!ch.quizClaims)ch.quizClaims=[];
      if(d.family.monsterSet!=='kirby20v7'){
        // 既存の敵（親管理の編集含む）は上書きせず、不足分だけ補いアイコンの版だけ揃える
        const cur=d.family.monsters||[];
