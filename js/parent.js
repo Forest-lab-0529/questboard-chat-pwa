@@ -15,10 +15,6 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
     while(card.firstChild)det.appendChild(card.firstChild);
     card.replaceWith(det)})}
  function render(){const db=QB.load();
-  // 自動承認より前の承認待ち申請が残っていたら、ここで自動承認する
-  {let auto=false;for(const c2 of Object.values(db.family.children))for(const c of c2.quizClaims||[])
-    if(c.status==='pending'){QB.grantQuiz(db,c2,c,u.uid,'自動承認');auto=true}
-   if(auto)QB.save(db)}
   const ch=child(db);
   {const ab=document.getElementById('alertbar');ab.replaceChildren();
    let po=0,ph=0,pq=0;for(const c2 of Object.values(db.family.children)){po+=c2.rewardOrders.filter(o=>o.status==='pending').length;ph+=c2.helpRequests.filter(x=>x.approvalStatus==='pending').length;pq+=(c2.quizClaims||[]).filter(x=>x.status==='pending').length}
