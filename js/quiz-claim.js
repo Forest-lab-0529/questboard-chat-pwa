@@ -6,7 +6,7 @@
    上限: 1教科につき1日2回まで（承認済みで数える。却下は数えない）。 */
 (function(){
  const u=QB.guard(false);if(!u)return;
- const SUBJECTS={kokugo:'国語',sansu:'算数',rika:'理科',shakai:'社会',eigo:'英語',pref:'都道府県',kanyoku:'慣用句・四字熟語'};
+ const SUBJECTS={kokugo:'国語',sansu:'算数',rika:'理科',shakai:'社会',eigo:'英語',pref:'都道府県',kanyoku:'慣用句・四字熟語',flash:'フラッシュ暗算'};
  const POINTS=30,DAILY_LIMIT=2;
  const QUIZ_URL='https://forest-lab-0529.github.io/todofuken-quiz/';
  const q=new URLSearchParams(location.search);
@@ -23,17 +23,19 @@
    const b=document.createElement('button');b.className='btn sub';b.style.width='100%';
    b.textContent=label;b.onclick=()=>{location.href=backUrl(claimed)};body.appendChild(b);return b;
  }
- if(!SUBJECTS[subject]||score!==15||total!==15||!/^[A-Za-z0-9-]{8,64}$/.test(nonce)){
-   show('<p>申請できるのは、クイズで<b>15問全問正解</b>したときだけだよ。</p>');
+ const need=subject==='flash'?10:15;
+ if(!SUBJECTS[subject]||score!==need||total!==need||!/^[A-Za-z0-9-]{8,64}$/.test(nonce)){
+   show('<p>申請できるのは、クイズで<b>15問全問正解</b>したときか、フラッシュ暗算を<b>累計10回クリア</b>したときだけだよ。</p>');
    backButton('クイズに戻る',false);return;
  }
  const db=QB.load(),cid=QB.childIdFor(u),child=db.family.children[cid];
  if(!child){show('<p>子どもプロフィールが見つかりません。親に聞いてね。</p>');backButton('クイズに戻る',false);return}
  child.quizClaims=child.quizClaims||[];
  const label=SUBJECTS[subject];
+ const achieve=subject==='flash'?'10回クリア':'全問正解';
  const existing=child.quizClaims.find(c=>c.id===nonce);
  if(existing){
-   show('<p>✅ この全問正解は、もう申請済みだよ（'+QB_U.esc(label)+'）。<br>'+(existing.status==='rejected'?'この申請は却下されているよ。':POINTS+'pt 入っているよ！')+'</p>');
+   show('<p>✅ この'+achieve+'は、もう申請済みだよ（'+QB_U.esc(label)+'）。<br>'+(existing.status==='rejected'?'この申請は却下されているよ。':POINTS+'pt 入っているよ！')+'</p>');
    backButton('クイズに戻る',true);return;
  }
  const used=child.quizClaims.filter(c=>c.subject===subject&&c.date===date&&c.status!=='rejected').length;

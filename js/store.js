@@ -171,7 +171,7 @@
   ch.currentPoints+=pts;ch.totalExp+=exp;ch.jobExp=ch.jobExp||{};ch.jobExp[ch.currentJob||'adventurer']=ch.totalExp;
   prog.damageDealt+=exp;
   if(!prog.isDefeated&&prog.damageDealt>=prog.maxHp){prog.isDefeated=true;prog.defeatedAt=Date.now();prog.bonusAwarded=true;ch.currentPoints+=set.defeatBonusPoints;ledger(ch,'monster_defeat','モンスター討伐特別報酬: '+prog.monsterName,set.defeatBonusPoints,0)}
-  ledger(ch,'quiz','クイズ全問正解: '+(c.subjectLabel||c.subject),pts,exp);
+  ledger(ch,'quiz',(c.subject==='flash'?'フラッシュ暗算10回クリア':'クイズ全問正解: '+(c.subjectLabel||c.subject)),pts,exp);
  }
  window.QB={uid,load,save,login,logout,me,guard,childIdFor,setTargetChild,ledger,monsterProgress,toggleQuest,commonClearedBy,setChecklist,resetData,createChild,switchJob,grantQuiz};
 })();
