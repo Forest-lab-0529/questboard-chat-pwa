@@ -164,3 +164,6 @@ header.top select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 .btn.reject{background:#fff;color:var(--danger);border:2px solid var(--danger)}
 
 .qcard.quiz-done{background:#EDE9FE;border-color:#8B5CF6;text-decoration:none}
+
+.spinner{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:qbspin .8s linear infinite}
+@keyframes qbspin{to{transform:rotate(360deg)}}
