@@ -42,11 +42,11 @@ if(u){const U=QB_U;let dateStr=U.today();
   const title=document.createElement('div');title.textContent=`⚔️ 冒険バトルフィールド（期間: ${range.start.slice(5)} 〜 ${range.end.slice(5)}）`;b.appendChild(title);
   const vs=document.createElement('div');vs.className='vs';vs.style.position='relative';
   const left=document.createElement('div');left.appendChild(QB_avatar(window.QB_profile(db.users[cid]||child,db),64));const ln=document.createElement('div');ln.textContent=`Lv.${lv.level} ${lv.title}`;left.appendChild(ln);
-  const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${Math.round(lv.cur/lv.need*100)}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.textContent=`EXP ${lv.cur}/${lv.need} ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
+  const eb=document.createElement('div');eb.className='bar exp';eb.innerHTML=`<i style="width:${Math.round(lv.cur/lv.need*100)}%"></i>`;left.appendChild(eb);const pt=document.createElement('div');pt.className='exppt';pt.textContent=`EXP ${lv.cur}/${lv.need} ・ 所持 ${child.currentPoints} pt`;left.appendChild(pt);
   const mid=document.createElement('div');mid.innerHTML='<b style="font-size:22px">VS</b>';
   const right=document.createElement('div');
   if(prog.isDefeated){right.innerHTML=`<div class="monster-emoji" style="font-size:52px">🏆</div><div>討伐完了！平和な森</div><div class="muted" style="color:#E0E7FF">次回 ${range.next} まで獲得EXP +${set.postDefeatExpBoostPercent}%UP中！</div>`}
-  else{const pct=Math.max(0,(prog.maxHp-prog.damageDealt)/prog.maxHp*100);right.innerHTML=`<div class="monster-emoji">${prog.monsterIcon&&prog.monsterIcon.startsWith('assets/')?'<img src="'+prog.monsterIcon+'" alt="" style="width:72px;height:72px;border-radius:14px;object-fit:cover">':'<span style="font-size:52px">'+prog.monsterIcon+'</span>'}</div><div>${prog.monsterName}</div><div class="bar" style="width:150px"><i style="width:${pct}%"></i></div><div style="font-size:11px;opacity:.8">HP（数値はヒミツ）</div>`}
+  else{const pct=Math.max(0,(prog.maxHp-prog.damageDealt)/prog.maxHp*100);right.innerHTML=`<div class="monster-emoji">${prog.monsterIcon&&prog.monsterIcon.startsWith('assets/')?'<img src="'+prog.monsterIcon+'" alt="" style="width:72px;height:72px;border-radius:14px;object-fit:cover">':'<span style="font-size:52px">'+prog.monsterIcon+'</span>'}</div><div>${prog.monsterName}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:11px;opacity:.8">HP（数値はヒミツ）</div>`}
   vs.append(left,mid,right);b.appendChild(vs);
   const locked=u.role==='member'&&!U.canChildEdit(dateStr);
   document.getElementById('locknote').textContent=locked?'🔒 子どもは昨日・今日・明日だけチェックできます':(u.role==='admin'?'親はいつでも代理チェックできます':'');
