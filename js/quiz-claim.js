@@ -6,7 +6,7 @@
    上限: 1教科につき1日2回まで（承認済みで数える。却下は数えない）。 */
 (function(){
  const u=QB.guard(false);if(!u)return;
- const SUBJECTS={kokugo:'国語',sansu:'算数',rika:'理科',shakai:'社会',eigo:'英語',pref:'都道府県'};
+ const SUBJECTS={kokugo:'国語',sansu:'算数',rika:'理科',shakai:'社会',eigo:'英語',pref:'都道府県',kanyoku:'慣用句・四字熟語'};
  const POINTS=30,DAILY_LIMIT=2;
  const QUIZ_URL='https://forest-lab-0529.github.io/todofuken-quiz/';
  const q=new URLSearchParams(location.search);
