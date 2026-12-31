@@ -96,9 +96,13 @@ if(u){let editingMonster=null,editingReward=null,editingQuest=null;
    d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} 希望${yen(h.requestedPoints)}${h.memo?' 💬 '+QB_U.esc(h.memo):''}<br><small class="muted">📝 申請日時: ${hdt?hdt.getFullYear()+'/'+(hdt.getMonth()+1)+'/'+hdt.getDate()+' '+hdt.getHours()+':'+String(hdt.getMinutes()).padStart(2,'0'):'記録なし'}</small></span>`;
    const b1=document.createElement('button');b1.className='btn';b1.textContent='承認';b1.onclick=()=>reviewHelp(c2.uid,h.id,true);const b2=document.createElement('button');b2.className='btn danger';b2.textContent='却下';b2.onclick=()=>{if(confirm('「'+h.title+'」の申請を却下しますか？'))reviewHelp(c2.uid,h.id,false)};d.append(b1,b2);hl.appendChild(d)}));
   const al=document.getElementById('approvedlist');al.replaceChildren();
-  Object.values(db.family.children).forEach(c2=>[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10).forEach(h=>{
-   const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${c2.displayName}: ${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
-   const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);al.appendChild(d)}));
+  Object.values(db.family.children).forEach(c2=>{const items=[...c2.helpRequests].filter(h=>h.approvalStatus==='approved').sort((a,b)=>(b.reviewedAt||0)-(a.reviewedAt||0)).slice(0,10);
+   const det=document.createElement('details');const sum=document.createElement('summary');
+   sum.textContent=c2.displayName+'（'+items.length+'件）';det.appendChild(sum);
+   items.forEach(h=>{
+   const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${QB_U.esc(h.title)} ${yen(h.approvedPoints)}${h.reviewedByName?'（承認: '+QB_U.esc(h.reviewedByName)+'）':''}</span>`;
+   const b=document.createElement('button');b.className='btn danger';b.textContent='取消';b.onclick=()=>cancelHelp(c2.uid,h.id);d.appendChild(b);det.appendChild(d)});
+   al.appendChild(det)});
   const qzl=document.getElementById('quizlist');qzl.replaceChildren();
   Object.values(db.family.children).forEach(c2=>(c2.quizClaims||[]).filter(c=>c.status==='pending').forEach(c=>{const d=document.createElement('div');d.className='row';const cdt=c.createdAt?new Date(c.createdAt):null;
    const nth=(c2.quizClaims||[]).filter(x=>x.subject===c.subject&&x.date===c.date&&(x.status==='pending'||x.status==='approved')).length;
