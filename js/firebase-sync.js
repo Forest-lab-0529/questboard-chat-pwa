@@ -119,14 +119,16 @@
      // 同期前にこの端末で操作した分は、リモートへ差分として送る（全体上書きしない）
      const merged=D.mergeDocs(baseDocs,D.dbToDocs(preLocal),remoteDocs);
      setLocalDb(D.docsToDb(merged));
-   }else{
+   }
+   const changed=!hadDirty&&(!preLocal||!D.same(preLocal,D.docsToDb(docs)));
+   if(!hadDirty){
      setLocalDb(D.docsToDb(docs));
      localStorage.removeItem('qb_dirty');
    }
    ready=true;window.QB_SYNC_STATE='ready';
    attachListeners();
    if(hadDirty)scheduleUpload();
-   else if(!location.pathname.endsWith('index.html'))reloadOnce();
+   else if(changed&&!location.pathname.endsWith('index.html'))reloadOnce();
  }
 
  function attachListeners(){
