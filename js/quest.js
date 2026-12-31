@@ -65,7 +65,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const{placed,untimed}=U.layoutSchedule(items);
   const qcard=(it,inTimeline)=>{const d=document.createElement('div');d.id='qcard-'+it.id;d.className='qcard'+(it.quiz?' quiz-done':it.help?' help-done':it.done?' done':'');const t=document.createElement('div');
    const commonLabel=it.commonId?(it.commonMode==='first'?' 【共通・先着】':' 【共通・全員】'):'';
-   t.className='qtitle';t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
+   t.className='qtitle'+((!it.help&&!it.quiz)?' has-clear':'');t.textContent=`${it.title}（${it.points}pt）${commonLabel}`;d.appendChild(t);
    if(it.takenBy){const n=document.createElement('div');n.className='muted';n.textContent=it.takenBy+' がクリア済み';d.appendChild(n)}
    if(!it.help&&!it.quiz){const row=document.createElement('div');row.className='clearrow';const btn=document.createElement('button');btn.className='btn '+(it.done?'sub':'');const hasList=it.checklist&&it.checklist.length;
    if(hasList){const doneN=(it.checkState||[]).filter(Boolean).length;
@@ -109,7 +109,7 @@ if(u){const U=QB_U;let dateStr=U.today();
   const maxCols=Math.max(1,...placed.map(p=>p.cols));
   const avail=tl.parentElement.clientWidth-52;
   // 画面幅に収める（列が多いときはカードを縮める。最小110px）
-  const cardW=Math.max(130,Math.min(Math.round(tl.parentElement.clientWidth*0.52),Math.floor(avail/Math.max(1,maxCols-0.3))-4));
+  const cardW=Math.max(96,Math.min(Math.round(tl.parentElement.clientWidth*0.52),Math.floor(avail/maxCols)-4));
   tl.dataset.cardW=cardW;tl.style.width=Math.max(avail,maxCols*(cardW+4))+'px';
   const HOUR_PX=84,START_MIN=6*60;
   for(let h=6;h<23;h++){const lab=document.createElement('div');lab.className='hourlabel';lab.style.top=((h-6)*HOUR_PX+2)+'px';lab.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(lab)}

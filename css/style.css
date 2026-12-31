@@ -44,7 +44,9 @@ nav.bottom a{position:relative}
 /* 2026-12-12 第2弾 */
 .tlwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .qcard{position:relative}
-.qcard .qtitle{padding-right:74px;word-break:break-word}
+.qcard .qtitle{word-break:break-word;line-height:1.35}
+.qcard .qtitle.has-clear{padding-right:40px}
+.timeline .qcard{padding:4px;font-size:12px}
 .qcard .clearrow{position:absolute;top:4px;right:4px;display:block}
 .qcard .clearrow button{padding:5px 10px;font-size:12px;white-space:nowrap}
 nav.bottom{padding:2px 2px calc(2px + env(safe-area-inset-bottom))}
