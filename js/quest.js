@@ -36,7 +36,9 @@ if(u){const U=QB_U;let dateStr=U.today();
   const bar=document.getElementById('childbar');bar.replaceChildren();
   if(u.role==='admin'){const n=document.createElement('p');n.className='muted';n.textContent=child.displayName+' のボードを代行中（対象はタイトルバーで切替）';bar.appendChild(n)}
   const pk0=U.periodKey(dateStr),hadProg=!!(child.monsterProgress&&child.monsterProgress[pk0]);
-  const prog=QB.monsterProgress(db,child,dateStr);if(!hadProg)QB.save(db); // 開くだけでは保存しない（巻き戻し防止）
+  let prog=QB.monsterProgress(db,child,dateStr);if(!hadProg)QB.save(db); // 開くだけでは保存しない（巻き戻し防止）
+  const curMon=db.family.monsters.find(m=>m.id===prog.monsterId);
+  if(curMon)prog={...prog,monsterName:curMon.name,monsterIcon:curMon.icon}; // 表示は最新名・アイコン（データは書き換えない）
   const lv=U.levelOf(child.totalExp,child.currentJob,db.family.jobTitles),range=U.periodRange(dateStr),set=db.family.battleSettings;
   const b=document.getElementById('battle');b.replaceChildren();
   const title=document.createElement('div');title.textContent=`⚔️ 冒険バトルフィールド（期間: ${range.start.slice(5)} 〜 ${range.end.slice(5)}）`;b.appendChild(title);
